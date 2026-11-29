@@ -63,6 +63,18 @@ pub const SCRIM_PAD_X: i32 = 12;
 /// The weekday label's line box, which is what the pill is sized around.
 pub const WEEKDAY_H: i32 = 18;
 
+/// Time-navigation band, drawn between the content and the footer.
+/// Tall enough for a two-line date/time readout in the display faces.
+pub const NAV_H: i32 = 44;
+/// Height of the connected segmented stepper, centred in the band.
+pub const NAV_SEG_H: i32 = 26;
+/// Width of the `‹` / `›` step segments.
+pub const NAV_CHIP_W: i32 = 30;
+/// Width of the unit segment (`DAY`, `MONTH`, ...).
+pub const NAV_UNIT_W: i32 = 62;
+/// Width of the `NOW` capsule.
+pub const NAV_NOW_W: i32 = 60;
+
 /// Layout presentation mode.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum LayoutMode {
@@ -103,6 +115,8 @@ pub struct Layout {
     /// The row card.
     pub card_y: i32,
     pub card_bottom: i32,
+    /// Time-navigation band, between the content and the footer.
+    pub nav_y: i32,
     /// Top of the footer text.
     pub footer_y: i32,
     /// Total height the panel needs.
@@ -185,6 +199,31 @@ impl Layout {
         }
     }
 
+    /// Click targets of the time-navigation band as `(x, y, w, h)` in window
+    /// coordinates. Order: previous, next, unit, now. Hit-testing uses these
+    /// exact rects so the painted chip and the clickable chip cannot drift.
+    pub fn nav_chips(&self) -> [(i32, i32, i32, i32); 4] {
+        // One connected segmented control (‹ | unit | ›) plus a detached NOW
+        // capsule. Segments touch — the single capsule and its hairline
+        // dividers are drawn in `render_into_dib`, not four separate cards.
+        let y = self.nav_y + (NAV_H - NAV_SEG_H) / 2;
+        let left = PAD;
+        let prev = (left, y, NAV_CHIP_W, NAV_SEG_H);
+        let unit = (left + NAV_CHIP_W, y, NAV_UNIT_W, NAV_SEG_H);
+        let next = (left + NAV_CHIP_W + NAV_UNIT_W, y, NAV_CHIP_W, NAV_SEG_H);
+        let now = (self.w() - PAD - NAV_NOW_W, y, NAV_NOW_W, NAV_SEG_H);
+        [prev, next, unit, now]
+    }
+
+    /// The two-line date/time readout, to the right of the stepper and left of
+    /// NOW. Kept as one rect so its typography and the chips can never drift.
+    pub fn nav_readout(&self) -> (i32, i32, i32, i32) {
+        let chips = self.nav_chips();
+        let x = PAD + 2 * NAV_CHIP_W + NAV_UNIT_W + 14;
+        let right = chips[3].0 - 12;
+        (x, self.nav_y, (right - x).max(40), NAV_H)
+    }
+
     /// Height of one row.
     pub fn row_h(&self) -> i32 {
         if self.indic { ROW_H_INDIC } else { ROW_H }
@@ -239,7 +278,8 @@ impl Layout {
         let card_y = panchang_card_y;
         let card_bottom = panchang_card_y + CARD_PAD * 2 + rows.max(5) * row_h;
 
-        let footer_y = grid_bottom + 20;
+        let nav_y = grid_bottom + 20;
+        let footer_y = nav_y + NAV_H + 10;
         let height = footer_y + 20 + PAD;
         Layout {
             mode,
@@ -258,6 +298,7 @@ impl Layout {
             moon_bottom,
             card_y,
             card_bottom,
+            nav_y,
             footer_y,
             height,
             indic,
@@ -314,7 +355,8 @@ impl Layout {
 
                 let card_y = panchang_card_y;
                 let card_bottom = grid_bottom;
-                let footer_y = grid_bottom + 18;
+                let nav_y = grid_bottom + 18;
+                let footer_y = nav_y + NAV_H + 10;
                 let height = footer_y + 20 + PAD;
                 Layout {
                     mode,
@@ -333,6 +375,7 @@ impl Layout {
                     moon_bottom,
                     card_y,
                     card_bottom,
+                    nav_y,
                     footer_y,
                     height,
                     indic,
@@ -383,7 +426,8 @@ impl Layout {
                 let grid_bottom = 0;
                 let card_y = panchang_card_y;
                 let card_bottom = timeline_bottom;
-                let footer_y = timeline_bottom + 16;
+                let nav_y = timeline_bottom + 16;
+                let footer_y = nav_y + NAV_H + 10;
                 let height = footer_y + 20 + PAD;
                 Layout {
                     mode,
@@ -402,6 +446,7 @@ impl Layout {
                     moon_bottom,
                     card_y,
                     card_bottom,
+                    nav_y,
                     footer_y,
                     height,
                     indic,
@@ -556,6 +601,7 @@ impl Layout {
                 ("rule", self.rule_y, self.rule_y + 2),
                 ("panchang_card", self.panchang_card_y, self.panchang_card_bottom),
                 ("timeline_card", self.timeline_y, self.timeline_bottom),
+                ("nav", self.nav_y, self.nav_y + NAV_H),
                 ("footer", self.footer_y, self.footer_y + 20),
             ];
             for pair in stacked.windows(2) {
@@ -582,6 +628,7 @@ impl Layout {
                 ("timeline", self.timeline_y, self.timeline_bottom),
                 ("rule", self.rule_y, self.rule_y + 2),
                 ("grid", self.grid_y, self.grid_bottom),
+                ("nav", self.nav_y, self.nav_y + NAV_H),
                 ("footer", self.footer_y, self.footer_y + 20),
             ];
             for pair in stacked.windows(2) {
@@ -607,6 +654,7 @@ impl Layout {
             ("rule", self.rule_y, self.rule_y + 2),
             ("card", self.panchang_card_y, self.panchang_card_bottom),
             ("grid", self.grid_y, self.grid_bottom),
+            ("nav", self.nav_y, self.nav_y + NAV_H),
             ("footer", self.footer_y, self.footer_y + 20),
         ];
         for pair in stacked.windows(2) {
@@ -1094,6 +1142,58 @@ mod tests {
                     assert!(y1 <= l.grid_bottom, "tile {i} bottom out of bounds: {y1} > {}", l.grid_bottom);
                     assert!(x1 > x0, "tile {i} width is non-positive");
                     assert!(y1 > y0, "tile {i} height is non-positive");
+                }
+            }
+        }
+    }
+
+    /// The nav band must sit above the footer and leave room for every mode
+    /// and script, or the chips would be painted into the footer text.
+    #[test]
+    fn navigation_band_never_overlaps_the_footer() {
+        for mode in [LayoutMode::Portrait, LayoutMode::Landscape, LayoutMode::Compact] {
+            for indic in [false, true] {
+                let l = Layout::new_mode(mode, indic);
+                l.assert_no_overlap(10).unwrap_or_else(|e| panic!("{mode:?} indic={indic}: {e}"));
+                assert!(
+                    l.nav_y + NAV_H <= l.footer_y,
+                    "{mode:?} indic={indic}: nav band overlaps the footer"
+                );
+                assert_eq!(
+                    l.footer_y - (l.nav_y + NAV_H),
+                    10,
+                    "{mode:?} indic={indic}: nav/footer gap must be exactly 10px"
+                );
+            }
+        }
+    }
+
+    /// Click targets must be distinct, inside the panel, and not overlap the
+    /// date label that sits between the unit chip and the NOW chip.
+    #[test]
+    fn navigation_chips_are_inside_the_panel_and_distinct() {
+        for mode in [LayoutMode::Portrait, LayoutMode::Landscape, LayoutMode::Compact] {
+            for indic in [false, true] {
+                let l = Layout::new_mode(mode, indic);
+                let chips = l.nav_chips();
+                let expected_y = l.nav_y + (NAV_H - NAV_SEG_H) / 2;
+                for (i, &(x, y, cw, ch)) in chips.iter().enumerate() {
+                    assert!(x >= PAD - 1, "chip {i} left out of bounds: {x}");
+                    assert!(x + cw <= l.w() - PAD + 1, "chip {i} right out of bounds");
+                    assert_eq!(y, expected_y, "chip {i} is not centred on the nav band");
+                    assert_eq!(ch, NAV_SEG_H, "chip {i} height mismatch");
+                }
+                let (rx, ry, rw, rh) = l.nav_readout();
+                assert!(rx >= chips[2].0 + chips[2].2, "readout overlaps the stepper");
+                assert!(rx + rw <= chips[3].0, "readout overlaps the NOW capsule");
+                assert_eq!(ry, l.nav_y, "readout is not on the nav band");
+                assert_eq!(rh, NAV_H, "readout height mismatch");
+                for i in 0..chips.len() {
+                    for j in (i + 1)..chips.len() {
+                        let (ax, _, aw, _) = chips[i];
+                        let (bx, _, bw, _) = chips[j];
+                        assert!(ax + aw <= bx || bx + bw <= ax, "chips {i} and {j} overlap");
+                    }
                 }
             }
         }

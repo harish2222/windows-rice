@@ -48,6 +48,18 @@ pub struct Dib {
     bits: *mut core::ffi::c_void,
 }
 
+/// Byte length of a `w` x `h` top-down 32-bit BGRA DIB, or 0 when the
+/// dimensions are invalid or `w * h * 4` overflows (CWE-190).
+fn bgra_len(w: i32, h: i32) -> usize {
+    if w <= 0 || h <= 0 {
+        return 0;
+    }
+    match (w as i64).checked_mul(h as i64).and_then(|n| n.checked_mul(4)) {
+        Some(n) => usize::try_from(n).unwrap_or(0),
+        None => 0,
+    }
+}
+
 impl Dib {
     /// Allocate a `w` x `h` top-down 32-bit DIB. Panics if GDI refuses,
     /// which at these sizes means the process is out of memory.
@@ -74,7 +86,13 @@ impl Dib {
     /// anything that reallocates or reads the DC, and it must not be aliased
     /// twice at once.
     pub unsafe fn pixels(&mut self) -> &mut [u8] {
-        std::slice::from_raw_parts_mut(self.bits.cast::<u8>(), (self.w * self.h * 4) as usize)
+        let len = bgra_len(self.w, self.h);
+        if self.bits.is_null() || len == 0 {
+            return &mut [];
+        }
+        // SAFETY: `bits` is non-null, `len` is the checked w*h*4 byte count of
+        // the DIB GDI allocated, and the caller holds the unique borrow.
+        std::slice::from_raw_parts_mut(self.bits.cast::<u8>(), len)
     }
 
     /// Borrow the pixels as a [`Canvas`] for the shape pass.
@@ -445,6 +463,15 @@ pub fn styles_path() -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bgra_len_rejects_invalid_and_overflowing_sizes() {
+        assert_eq!(bgra_len(3, 2), 24);
+        assert_eq!(bgra_len(0, 4), 0);
+        assert_eq!(bgra_len(-1, 4), 0);
+        // Overflowing w*h*4 must not wrap to a small, trustworthy length.
+        assert_eq!(bgra_len(i32::MAX, i32::MAX), 0);
+    }
 
     /// Both text helpers must actually put ink on the DC.
     ///

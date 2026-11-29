@@ -108,6 +108,18 @@ impl Image {
     }
 }
 
+/// Byte length of a `w` x `h` top-down 32-bit BGRA DIB, or 0 when the
+/// dimensions are invalid or `w * h * 4` overflows (CWE-190).
+fn bgra_byte_len(w: i32, h: i32) -> usize {
+    if w <= 0 || h <= 0 {
+        return 0;
+    }
+    match (w as i64).checked_mul(h as i64).and_then(|n| n.checked_mul(4)) {
+        Some(n) => usize::try_from(n).unwrap_or(0),
+        None => 0,
+    }
+}
+
 /// Capture a screen region into a top-down 32-bit BGRA DIB.
 ///
 /// # Safety
@@ -148,8 +160,15 @@ unsafe fn grab(x: i32, y: i32, w: i32, h: i32, layered: bool) -> Result<(Image, 
     }
     let ok = BitBlt(dc, 0, 0, w, h, screen, x, y, rop).is_ok();
 
-    let src = std::slice::from_raw_parts(bits.cast::<u8>(), (w * h * 4) as usize);
-    let mut px = Vec::with_capacity((w * h * 3) as usize);
+    let len = bgra_byte_len(w, h);
+    let src: &[u8] = if bits.is_null() || len == 0 {
+        &[]
+    } else {
+        std::slice::from_raw_parts(bits.cast::<u8>(), len)
+    };
+    // Derive capacity from the already-validated slice length rather than
+    // re-multiplying w*h*3, which could overflow independently (CWE-190).
+    let mut px = Vec::with_capacity(src.len() / 4 * 3);
     for p in src.as_chunks::<4>().0 {
         px.push(p[2]); // R from BGRA
         px.push(p[1]);
@@ -169,7 +188,17 @@ unsafe fn grab(x: i32, y: i32, w: i32, h: i32, layered: bool) -> Result<(Image, 
 /// which is what you want when several windows share a title.
 fn find_window(needle: &str) -> Option<HWND> {
     unsafe extern "system" fn cb(hwnd: HWND, lp: LPARAM) -> BOOL {
-        let needle = &*(lp.0 as *const String);
+        // `lp` is ours, but EnumWindows is a public callback: a null pointer
+        // must not be dereferenced (CWE-476). Fall back to an empty needle,
+        // which matches no title and simply continues the enumeration.
+        let p = lp.0 as *const String;
+        let fallback;
+        let needle: &String = if p.is_null() {
+            fallback = String::new();
+            &fallback
+        } else {
+            unsafe { &*p }
+        };
         // SAFETY: `hwnd` is a live window from the enumeration.
         let n = unsafe { GetWindowTextLengthW(hwnd) };
         if n > 0 {
@@ -362,6 +391,14 @@ fn distinct_colours(img: &Image) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bgra_byte_len_rejects_invalid_and_overflowing_sizes() {
+        assert_eq!(bgra_byte_len(3, 2), 24);
+        assert_eq!(bgra_byte_len(0, 4), 0);
+        assert_eq!(bgra_byte_len(-1, 4), 0);
+        assert_eq!(bgra_byte_len(i32::MAX, i32::MAX), 0);
+    }
 
     fn grad(w: i32, h: i32) -> Image {
         let mut px = Vec::new();

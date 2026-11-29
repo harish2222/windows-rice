@@ -67,7 +67,7 @@ clipboard-paste-protection = true
 # --- Shell integration & frecency -------------------------------------------
 shell-integration = true
 omit-otty-prefix = true
-zoxide-enabled = true
+zoxide-enabled = false
 frecency-auto-record = true
 
 # --- App chrome --------------------------------------------------------------
@@ -89,3 +89,20 @@ profile = "18dfa98578d4933400000008"
 profile = "hkdevs-xonsh"
 profile = "hkdevs-pwsh7"
 default-profile = "18dfa98576390b5000000000"
+
+foreground = "#f2f2f2"
+background = "#000000"
+selection-background = "#ffffff50"
+cursor-color = "#f2f2f2"
+open-with-app = "VS Code|C:\\Users\\haris\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"
+
+window-profile = "18dfa98576390b5000000000"
+
+privilege-sound-on-error = true
+
+privilege-notification-on-finish = true
+
+window-layout = "tabs-bottom"
+
+keybind = "ctrl+w=close_tab"
+keybind = "ctrl+r=rename_tab"

@@ -84,6 +84,216 @@ pub fn civil_at(secs: i64, tz: f64) -> (i32, u32, u32) {
 }
 
 // ---------------------------------------------------------------------------
+// Viewed-instant navigation — past / future, date AND time
+// ---------------------------------------------------------------------------
+
+/// A wall-clock instant in the configured zone: seconds since 1970-01-01,
+/// already offset by `tz`. Using the local clock as the cursor means stepping a
+/// month keeps the hour of day (India has a fixed +05:30, so no DST corners).
+pub type LocalSecs = i64;
+
+/// Current local instant.
+pub fn local_now(tz: f64) -> LocalSecs {
+    let secs = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs() as i64)
+        .unwrap_or(0);
+    secs + (tz * 3600.0).round() as i64
+}
+
+/// Split a local instant into `(year, month, day, hour, minute, second)`.
+pub fn local_parts(local: LocalSecs) -> (i32, u32, u32, u32, u32, u32) {
+    let days = local.div_euclid(86400);
+    let sod = local.rem_euclid(86400);
+    let (y, m, d) = civil_from_days(days);
+    (
+        y,
+        m,
+        d,
+        (sod / 3600) as u32,
+        ((sod % 3600) / 60) as u32,
+        (sod % 60) as u32,
+    )
+}
+
+/// Build a local instant from wall-clock parts.
+pub fn local_from_parts(y: i32, m: u32, d: u32, h: u32, mi: u32, s: u32) -> LocalSecs {
+    days_from_civil(y, m, d) * 86400 + (h * 3600 + mi * 60 + s) as i64
+}
+
+/// Days in a proleptic Gregorian month.
+pub fn days_in_month(y: i32, m: u32) -> u32 {
+    match m {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 => if is_greg_leap(y) { 29 } else { 28 },
+        _ => 30,
+    }
+}
+
+/// Add calendar months, clamping the day to the destination month's length so
+/// 31 Jan + 1 month is 28/29 Feb, never an invalid date.
+pub fn add_months(y: i32, m: u32, d: u32, delta: i32) -> (i32, u32, u32) {
+    let total = y * 12 + (m as i32 - 1) + delta;
+    let ny = total.div_euclid(12);
+    let nm = (total.rem_euclid(12) + 1) as u32;
+    (ny, nm, d.min(days_in_month(ny, nm)))
+}
+
+/// Unit a navigation step is measured in.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum StepUnit {
+    Second,
+    Minute,
+    Hour,
+    Day,
+    Week,
+    Month,
+    Year,
+}
+
+impl StepUnit {
+    /// Accept the short forms used on the CLI (`30m`, `2mo`, `1y`) and long
+    /// forms (`minute`, `month`, ...). A bare number means days.
+    pub fn parse(s: &str) -> Option<Self> {
+        let s = s.trim().to_ascii_lowercase();
+        if s.is_empty() {
+            return Some(Self::Day);
+        }
+        match s.as_str() {
+            "s" | "sec" | "secs" | "second" | "seconds" => Some(Self::Second),
+            "m" | "min" | "mins" | "minute" | "minutes" => Some(Self::Minute),
+            "h" | "hr" | "hrs" | "hour" | "hours" => Some(Self::Hour),
+            "" | "d" | "day" | "days" => Some(Self::Day),
+            "w" | "wk" | "week" | "weeks" => Some(Self::Week),
+            "mo" | "mon" | "month" | "months" => Some(Self::Month),
+            "y" | "yr" | "year" | "years" => Some(Self::Year),
+            _ => None,
+        }
+    }
+
+    /// Short label shown on the popup's unit chip.
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Second => "SEC",
+            Self::Minute => "MIN",
+            Self::Hour => "HOUR",
+            Self::Day => "DAY",
+            Self::Week => "WEEK",
+            Self::Month => "MONTH",
+            Self::Year => "YEAR",
+        }
+    }
+
+    /// Next unit in the chip's cycle.
+    pub fn next(self) -> Self {
+        match self {
+            Self::Second => Self::Minute,
+            Self::Minute => Self::Hour,
+            Self::Hour => Self::Day,
+            Self::Day => Self::Week,
+            Self::Week => Self::Month,
+            Self::Month => Self::Year,
+            Self::Year => Self::Second,
+        }
+    }
+
+    /// Previous unit in the chip's cycle.
+    pub fn prev(self) -> Self {
+        match self {
+            Self::Second => Self::Year,
+            Self::Minute => Self::Second,
+            Self::Hour => Self::Minute,
+            Self::Day => Self::Hour,
+            Self::Week => Self::Day,
+            Self::Month => Self::Week,
+            Self::Year => Self::Month,
+        }
+    }
+}
+
+/// Shift a viewed instant by `delta` units. Negative `delta` looks into the
+/// past; positive looks ahead. Calendar units preserve the time of day.
+pub fn step_local(local: LocalSecs, unit: StepUnit, delta: i32) -> LocalSecs {
+    match unit {
+        StepUnit::Second => local.saturating_add(delta as i64),
+        StepUnit::Minute => local.saturating_add(delta as i64 * 60),
+        StepUnit::Hour => local.saturating_add(delta as i64 * 3600),
+        StepUnit::Day => local.saturating_add(delta as i64 * 86400),
+        StepUnit::Week => local.saturating_add(delta as i64 * 7 * 86400),
+        StepUnit::Month | StepUnit::Year => {
+            let (y, m, d, h, mi, s) = local_parts(local);
+            let months = if unit == StepUnit::Year {
+                delta.saturating_mul(12)
+            } else {
+                delta
+            };
+            let (ny, nm, nd) = add_months(y, m, d, months);
+            local_from_parts(ny, nm, nd, h, mi, s)
+        }
+    }
+}
+
+/// Parse an offset such as `3d`, `-2mo`, `90m` or a bare `7` (days).
+pub fn parse_offset(s: &str) -> Option<(i32, StepUnit)> {
+    let s = s.trim();
+    if s.is_empty() {
+        return None;
+    }
+    let split = s
+        .find(|c: char| !c.is_ascii_digit() && c != '-' && c != '+')
+        .unwrap_or(s.len());
+    let (num, unit) = s.split_at(split);
+    let n: i32 = num.parse().ok()?;
+    Some((n, StepUnit::parse(unit)?))
+}
+
+/// Parse a wall-clock date / date-time: `YYYY-MM-DD`, `YYYY-MM-DDTHH:MM`,
+/// optionally `:SS` and with a space instead of `T`.
+pub fn parse_local_datetime(s: &str) -> Option<LocalSecs> {
+    let s = s.trim().replace(' ', "T");
+    let mut parts = s.split('T');
+    let date = parts.next()?;
+    let time = parts.next();
+    if parts.next().is_some() {
+        return None;
+    }
+    let d: Vec<&str> = date.split('-').collect();
+    if d.len() != 3 {
+        return None;
+    }
+    let y: i32 = d[0].parse().ok()?;
+    let m: u32 = d[1].parse().ok()?;
+    let day: u32 = d[2].parse().ok()?;
+    if !(1..=12).contains(&m) || day == 0 || day > days_in_month(y, m) {
+        return None;
+    }
+    let (h, mi, sec) = match time {
+        None => (12, 0, 0), // noon, matching Panchang::on_date
+        Some(t) => {
+            let t: Vec<&str> = t.split(':').collect();
+            if t.len() < 2 || t.len() > 3 {
+                return None;
+            }
+            let h: u32 = t[0].parse().ok()?;
+            let mi: u32 = t[1].parse().ok()?;
+            let sec: u32 = if t.len() == 3 { t[2].parse().ok()? } else { 0 };
+            if h > 23 || mi > 59 || sec > 59 {
+                return None;
+            }
+            (h, mi, sec)
+        }
+    };
+    Some(local_from_parts(y, m, day, h, mi, sec))
+}
+
+/// Render a viewed instant as `YYYY-MM-DD HH:MM:SS`.
+pub fn format_local(local: LocalSecs) -> String {
+    let (y, m, d, h, mi, s) = local_parts(local);
+    format!("{y:04}-{m:02}-{d:02} {h:02}:{mi:02}:{s:02}")
+}
+
+// ---------------------------------------------------------------------------
 // Saka (Indian national) calendar — tropical solar, Gazette of India
 // ---------------------------------------------------------------------------
 
@@ -1214,15 +1424,19 @@ impl Panchang {
         }
     }
 
+    /// Panchang for an arbitrary *local* instant (seconds since the epoch,
+    /// already reckoned in `utc_offset`). This is the entry point for looking
+    /// ahead and into the past.
+    pub fn at_local(local: LocalSecs, lat: f64, lon: f64, utc_offset: f64) -> Panchang {
+        let utc_secs = local - (utc_offset * 3600.0).round() as i64;
+        _self_place(utc_secs as f64 / 86400.0 + 2440587.5, lat, lon, utc_offset)
+    }
+
     /// Panchang for the current wall-clock instant.
     ///
     /// `utc_offset` is hours east of UT (India is +5.5).
     pub fn now(lat: f64, lon: f64, utc_offset: f64) -> Panchang {
-        let secs = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map(|d| d.as_secs_f64())
-            .unwrap_or(0.0);
-       _self_place(secs / 86400.0 + 2440587.5, lat, lon, utc_offset)
+        Self::at_local(local_now(utc_offset), lat, lon, utc_offset)
     }
 
     /// Panchang for a whole civil date at local noon.
@@ -1338,4 +1552,76 @@ impl Panchang {
 
 fn _self_place(jd: f64, lat: f64, lon: f64, utc_offset: f64) -> Panchang {
     Panchang::at_jd(jd, lat, lon, utc_offset)
+}
+
+#[cfg(test)]
+mod navigation_tests {
+    use super::*;
+
+    #[test]
+    fn local_round_trip() {
+        let local = local_from_parts(2026, 9, 29, 14, 35, 7);
+        assert_eq!(local_parts(local), (2026, 9, 29, 14, 35, 7));
+        assert!(format_local(local).starts_with("2026-09-29 14:35"));
+    }
+
+    #[test]
+    fn calendar_units_preserve_time_of_day() {
+        let base = local_from_parts(2026, 1, 31, 22, 15, 0);
+        let (y, m, d, h, mi, s) = local_parts(step_local(base, StepUnit::Month, 1));
+        assert_eq!((y, m, d, h, mi, s), (2026, 2, 28, 22, 15, 0));
+        let next_year = local_parts(step_local(base, StepUnit::Year, 1));
+        assert_eq!((next_year.0, next_year.1, next_year.2), (2027, 1, 31));
+    }
+
+    #[test]
+    fn leap_february_clamps_to_29() {
+        assert_eq!(add_months(2024, 1, 31, 1), (2024, 2, 29));
+        let back = local_parts(step_local(local_from_parts(2024, 3, 31, 8, 0, 0), StepUnit::Month, -1));
+        assert_eq!((back.0, back.1, back.2, back.3), (2024, 2, 29, 8));
+    }
+
+    #[test]
+    fn clock_units_are_exact() {
+        let base = local_from_parts(2026, 9, 29, 12, 0, 0);
+        assert_eq!(step_local(base, StepUnit::Second, 90) - base, 90);
+        assert_eq!(step_local(base, StepUnit::Minute, -5) - base, -300);
+        assert_eq!(step_local(base, StepUnit::Hour, 3) - base, 10800);
+        assert_eq!(step_local(base, StepUnit::Day, 1) - base, 86400);
+        assert_eq!(step_local(base, StepUnit::Week, -1) - base, -604800);
+    }
+
+    #[test]
+    fn month_step_wraps_across_year_boundary() {
+        let base = local_from_parts(2026, 12, 15, 9, 0, 0);
+        assert_eq!(local_parts(step_local(base, StepUnit::Month, 2)).0, 2027);
+        assert_eq!(local_parts(step_local(base, StepUnit::Month, 2)).1, 2);
+    }
+
+    #[test]
+    fn offset_parser_accepts_short_and_long_forms() {
+        assert_eq!(parse_offset("3d"), Some((3, StepUnit::Day)));
+        assert_eq!(parse_offset("-2mo"), Some((-2, StepUnit::Month)));
+        assert_eq!(parse_offset("90m"), Some((90, StepUnit::Minute)));
+        assert_eq!(parse_offset("1 year"), Some((1, StepUnit::Year)));
+        assert_eq!(parse_offset("7"), Some((7, StepUnit::Day)));
+        assert_eq!(parse_offset("abc"), None);
+    }
+
+    #[test]
+    fn datetime_parser_validates_calendar_values() {
+        assert_eq!(parse_local_datetime("2026-09-29"), Some(local_from_parts(2026, 9, 29, 12, 0, 0)));
+        assert_eq!(parse_local_datetime("2026-09-29T14:35"), Some(local_from_parts(2026, 9, 29, 14, 35, 0)));
+        assert_eq!(parse_local_datetime("2026-02-30"), None);
+        assert_eq!(parse_local_datetime("2026-09-29T25:00"), None);
+    }
+
+    #[test]
+    fn at_local_matches_on_date_at_local_noon() {
+        let local = local_from_parts(2026, 9, 29, 12, 0, 0);
+        let a = Panchang::at_local(local, 17.3850, 78.4867, 5.5);
+        let b = Panchang::on_date(2026, 9, 29, 17.3850, 78.4867, 5.5);
+        assert_eq!((a.year, a.month, a.day), (b.year, b.month, b.day));
+        assert!((a.jd - b.jd).abs() < 1e-9);
+    }
 }

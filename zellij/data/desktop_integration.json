@@ -1,0 +1,19 @@
+{
+  "launcher": null,
+  "icons": [],
+  "binary_copy": null,
+  "windows": {
+    "start_menu": "C:\\Users\\haris\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Zellij.lnk",
+    "explorer_item": true,
+    "jump_list": true,
+    "added_to_path": null
+  },
+  "repair": {
+    "declined": [],
+    "never": false
+  },
+  "flags": [
+    "SetupApproved"
+  ],
+  "missing_services": []
+}

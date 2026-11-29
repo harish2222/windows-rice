@@ -78,3 +78,59 @@ fn rollback_before_new_year() {
 fn devanagari_mode() {
     assert_eq!(run(&["2026-09-29", "--deva"]), "7 \u{0906}\u{0936}\u{094D}\u{0935}\u{093F}\u{0928} 1948");
 }
+
+// --- date/time navigation ---------------------------------------------------
+
+#[test]
+fn ahead_and_past_step_days() {
+    assert_eq!(run(&["2026-09-29", "--ahead", "1d"]), run(&["2026-09-30"]));
+    assert_eq!(run(&["2026-09-29", "--past", "1d"]), run(&["2026-09-28"]));
+}
+
+#[test]
+fn ahead_and_past_step_months_and_years() {
+    assert_eq!(run(&["2026-01-31", "--ahead", "1mo"]), run(&["2026-02-28"]));
+    assert_eq!(run(&["2026-09-29", "--ahead", "1y"]), run(&["2027-09-29"]));
+    assert_eq!(run(&["2026-09-29", "--past", "2y"]), run(&["2024-09-29"]));
+}
+
+#[test]
+fn at_accepts_date_and_datetime() {
+    assert_eq!(run(&["--at", "2026-09-29"]), run(&["2026-09-29"]));
+    assert_eq!(run(&["--at", "2026-09-29T14:35"]), run(&["2026-09-29"]));
+    assert_ne!(
+        run(&["--at", "2026-10-03T23:30", "--panchangam"]),
+        run(&["--at", "2026-10-03T02:30", "--panchangam"])
+    );
+}
+
+#[test]
+fn offset_composes_with_at_and_is_labelled() {
+    let out = run(&["--at", "2026-09-29T12:00", "--ahead", "3d", "--panchangam"]);
+    assert!(out.contains("Viewed     2026-10-02 12:00:00"), "out was: {out}");
+}
+
+#[test]
+fn invalid_offset_and_datetime_fail_cleanly() {
+    for bad in [
+        vec!["--at", "2026-13-40"],
+        vec!["--ahead", "abc"],
+        vec!["--past", "1x"],
+    ] {
+        let out = Command::new(env!("CARGO_BIN_EXE_saka"))
+            .args(&bad)
+            .output()
+            .expect("saka binary runs");
+        assert!(
+            String::from_utf8_lossy(&out.stderr).contains("invalid")
+                || String::from_utf8_lossy(&out.stdout).contains("invalid"),
+            "bad args {bad:?} should report invalid"
+        );
+    }
+}
+
+#[test]
+fn plain_panchangam_has_no_viewed_line() {
+    let out = run(&["2026-09-29", "--panchangam"]);
+    assert!(!out.contains("Viewed"), "positional date is not a navigation");
+}

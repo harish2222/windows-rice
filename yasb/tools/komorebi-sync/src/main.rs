@@ -233,7 +233,8 @@ mod tests {
             }
         }"#;
 
-        let state: KomorebiState = serde_json::from_str(json_data).unwrap();
+        let state: KomorebiState = serde_json::from_str(json_data)
+            .expect("test fixture must parse as a KomorebiState");
         assert_eq!(state.monitors.elements.len(), 1);
         assert_eq!(state.monitors.elements[0].workspaces.elements.len(), 1);
         let ws = &state.monitors.elements[0].workspaces.elements[0];

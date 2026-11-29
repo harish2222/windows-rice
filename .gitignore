@@ -117,3 +117,69 @@ otty/themes/*
 # Local staging dir for the Rangalipi theme submission (zip + screenshots).
 # Never belongs in the dotfiles repo.
 rangalipi/
+
+# === AI-agent guidance, planning, audit, secret and runtime hygiene (2026-11-29) ===
+# A. Planning / audit / verification artifacts (anywhere in the repo)
+.planning/
+PLAN.md
+DIAGNOSIS.md
+AUDIT*.md
+*AUDIT.md
+*-audit.md
+SECURITY*.md
+SECURITY-REVIEW*.md
+RESEARCH.md
+VERIFICATION.md
+EVAL-REVIEW.md
+IMPLEMENTATION.md
+STATUS.md
+PROGRESS.md
+HANDOFF.md
+FINDINGS*.md
+*-findings.md
+RISK*.md
+THREAT*.md
+PENTEST*.md
+SBOM*.json
+sbom*
+*.sarif
+# agents/ and .agents/ are already ignored above -- kept as-is.
+# Deliberately NOT ignored: SKILL.md, DESIGN.md, AGENTS.md, README.md, PROJECT.md
+
+# B. Secrets / PII / machine identifiers
+higgsfield/credentials.json
+opencode/service.json
+manicode/credentials.json
+manicode/device-key.json
+manicode/analytics-id.json
+manicode/recent-projects.json
+manicode/message-history.json
+manicode/settings.json
+cagent/user-uuid
+.freebuff/project-id
+pulse/cookie
+forgum/.random_sequence
+scoop/config.json
+# audit/, agent-clis/, agent-runs/, memory/ already ignored above -- kept.
+.mcp/reports/
+
+# C. Runtime state / logs / history / caches
+Ollama/*.log
+glazewm/*.log
+yasb/*.log*
+cliamp/history.toml
+shells/nushell/history.sqlite3*
+**/saka-state.json
+**/saka-state.json.bak*
+**/*.bak-*
+**/*.bak.*
+**/*.cua-backup-*
+backups/
+**/backups/
+Hotkeys Overlay*.log
+*.tmp
+*.dmp
+.rice/
+install.log
+
+# D. Nested repos emacs/ and powershell/ stay tracked as-is; no rules added here.

@@ -1,0 +1,2165 @@
+{
+  "theme_mode": "tokyo_night",
+  "glass_effect": "acrylic",
+  "appearance": "dark",
+  "ui_scale": 1.0,
+  "shell_context_menu": true,
+  "window_opacity": 0.94,
+  "citrus_shade": "classicblue",
+  "output_mode": "sibling",
+  "custom_output_dir": null,
+  "always_on_top": false,
+  "prefs_version": 2,
+  "play_sound": true,
+  "launch_at_login": true,
+  "wheel_size": 440,
+  "enable_gesture_wakeup": true,
+  "enable_hotkey_wakeup": true,
+  "enforce_zero_loss": true,
+  "autostart_prompted": null,
+  "gesture_type": "both",
+  "shake_sensitivity_px": 25.0,
+  "gesture_timeout_ms": 220,
+  "deep_drag_detection_only": true,
+  "show_hidden_files": true,
+  "default_explorer_layout": 0,
+  "view_mode": "details",
+  "calculate_checksums": false,
+  "tui_transparent_bg": true,
+  "icon_pack": "win11",
+  "font_family": null,
+  "grid_icon_size": 135,
+  "checkbox_mode": "hover",
+  "menu_style": "finder",
+  "context_menu_items": [],
+  "explorer_columns": [
+    0,
+    1,
+    2,
+    3,
+    5
+  ],
+  "explorer_column_widths": {
+    "0": 120,
+    "1": 170,
+    "2": 110,
+    "3": 140,
+    "4": 170,
+    "5": 110,
+    "6": 80,
+    "7": 90,
+    "8": 200,
+    "9": 100,
+    "10": 240
+  },
+  "animations": {
+    "hover": "spring",
+    "selection": "snappy",
+    "open": "natural",
+    "peek": "gentle",
+    "toolbar": "natural",
+    "widget": "bouncy",
+    "scroll": "natural",
+    "tui": "natural",
+    "spring_stiffness": 280.0,
+    "spring_damping": 0.95,
+    "spring_mass": 1.0,
+    "reduced_motion": false,
+    "micro_interactions": true,
+    "shimmer_effects": true,
+    "widget_progress_ring": true,
+    "widget_group_fanout": true,
+    "widget_elastic_hover": true,
+    "folder_nav_motion": true,
+    "click_feedback": true,
+    "window_anim": "Scale",
+    "window_anim_duration": 0.28
+  },
+  "explorer_zoom": 2,
+  "list_zoom": 2,
+  "grid_zoom": 2,
+  "miller_zoom": 3,
+  "background_work": true,
+  "worker_threads": 0,
+  "directml_enabled": true,
+  "max_fps": true,
+  "drop_target_default": "AUTO",
+  "sidebar_collapsed": false,
+  "show_tags_section": false,
+  "show_custom_pinned": false,
+  "pinned_custom": [],
+  "custom_tags": [],
+  "sidebar_favorites_expanded": true,
+  "sidebar_pinned_expanded": true,
+  "sidebar_locations_expanded": true,
+  "sidebar_tags_expanded": true,
+  "sidebar_tools_expanded": true,
+  "look_preset": "windows_explorer",
+  "design_style": "zenith_pro",
+  "dashboard_slots": [
+    "drives",
+    "quick_access",
+    "quick_actions",
+    "recent_files",
+    "activity"
+  ],
+  "sidebar_style": "finder",
+  "row_density": "spacious",
+  "corner_style": "spacious",
+  "explorer_style": "windows",
+  "drop_action_pref": "smart_default",
+  "keybinding_profile": 0,
+  "conv_image_quality": 100,
+  "conv_image_lossless": true,
+  "conv_image_dpi": 330,
+  "conv_audio_bitrate": "320k",
+  "conv_audio_strict_lossless": true,
+  "conv_video_crf": 16,
+  "conv_video_preset": "High Quality",
+  "conv_video_hw_accel": true,
+  "conv_archive_compression": "Ultra",
+  "conv_exam_mode_enabled": true,
+  "shortcuts": {
+    "close_tab": "Ctrl+W",
+    "new_tab": "Ctrl+T",
+    "palette": "Ctrl+P"
+  },
+  "retention_days": 7,
+  "donut": {
+    "profiles": [
+      {
+        "id": "images",
+        "name": "Images",
+        "is_mixed_selection": false,
+        "extensions": [
+          ".png",
+          ".jpg",
+          ".jpeg",
+          ".jpe",
+          ".jfif",
+          ".webp",
+          ".tiff",
+          ".tif",
+          ".bmp",
+          ".dib",
+          ".gif",
+          ".ico",
+          ".avif",
+          ".heic",
+          ".heif",
+          ".hif",
+          ".jxl",
+          ".jp2",
+          ".j2k",
+          ".jpf",
+          ".jpx",
+          ".psd",
+          ".psb",
+          ".tga",
+          ".icb",
+          ".vda",
+          ".vst",
+          ".ppm",
+          ".pgm",
+          ".pbm",
+          ".pnm",
+          ".icns",
+          ".apng",
+          ".mng",
+          ".qoi",
+          ".dds",
+          ".pcx",
+          ".cur",
+          ".xpm",
+          ".xbm",
+          ".wbmp",
+          ".pam",
+          ".pfm",
+          ".sgi",
+          ".rgb",
+          ".rgba",
+          ".bw",
+          ".ras",
+          ".sun",
+          ".miff",
+          ".dcm",
+          ".dicom",
+          ".pcd",
+          ".exr",
+          ".hdr",
+          ".fits",
+          ".fts",
+          ".jxr",
+          ".wdp",
+          ".hdp",
+          ".xcf",
+          ".kra",
+          ".livp",
+          ".dng",
+          ".cr2",
+          ".cr3",
+          ".crw",
+          ".nef",
+          ".nrw",
+          ".arw",
+          ".srf",
+          ".sr2",
+          ".orf",
+          ".rw2",
+          ".raf",
+          ".pef",
+          ".dcr",
+          ".kdc",
+          ".erf",
+          ".mos",
+          ".mrw",
+          ".x3f",
+          ".3fr",
+          ".fff",
+          ".iiq",
+          ".mef",
+          ".rwl",
+          ".srw",
+          ".raw"
+        ],
+        "front_slices": [
+          {
+            "name": "PNG",
+            "label": "PNG",
+            "description": "Convert to PNG",
+            "is_action": false
+          },
+          {
+            "name": "JPG",
+            "label": "JPG",
+            "description": "Convert to JPG",
+            "is_action": false
+          },
+          {
+            "name": "WEBP",
+            "label": "WEBP",
+            "description": "Convert to WEBP",
+            "is_action": false
+          },
+          {
+            "name": "GIF",
+            "label": "GIF",
+            "description": "Convert to GIF",
+            "is_action": false
+          },
+          {
+            "name": "PDF",
+            "label": "PDF",
+            "description": "Convert to PDF",
+            "is_action": false
+          },
+          {
+            "name": "Trace SVG",
+            "label": "Trace SVG",
+            "description": "Vector contour tracing to SVG",
+            "is_action": true
+          }
+        ],
+        "back_slices": [
+          {
+            "name": "CROP",
+            "label": "Crop",
+            "description": "Interactive Crop Canvas",
+            "is_action": true
+          },
+          {
+            "name": "EXAM",
+            "label": "Exam",
+            "description": "Exam Conformer Preset Tuning",
+            "is_action": true
+          },
+          {
+            "name": "META",
+            "label": "Meta",
+            "description": "EXIF and Metadata Inspector",
+            "is_action": true
+          },
+          {
+            "name": "RENAME",
+            "label": "Rename",
+            "description": "Batch Sequence Renamer",
+            "is_action": true
+          },
+          {
+            "name": "AI OCR",
+            "label": "AI OCR",
+            "description": "DirectML Neural Scan & OCR",
+            "is_action": true
+          },
+          {
+            "name": "PDF",
+            "label": "PDF Pack",
+            "description": "Vector PDF Document Creator",
+            "is_action": true
+          },
+          {
+            "name": "ZIP",
+            "label": "Archive",
+            "description": "Ultra-Deflate ZIP Archive Pack",
+            "is_action": true
+          },
+          {
+            "name": "EXPLORE",
+            "label": "Explore",
+            "description": "Locate Sibling Directory in Explorer",
+            "is_action": true
+          }
+        ],
+        "max_front_slices": 6,
+        "max_back_slices": 8
+      },
+      {
+        "id": "pdf",
+        "name": "PDF",
+        "is_mixed_selection": false,
+        "extensions": [
+          ".pdf",
+          ".ai"
+        ],
+        "front_slices": [
+          {
+            "name": "PNG",
+            "label": "PNG",
+            "description": "Convert to PNG",
+            "is_action": false
+          },
+          {
+            "name": "JPG",
+            "label": "JPG",
+            "description": "Convert to JPG",
+            "is_action": false
+          },
+          {
+            "name": "DOCX",
+            "label": "DOCX",
+            "description": "Convert to DOCX",
+            "is_action": false
+          },
+          {
+            "name": "TXT",
+            "label": "TXT",
+            "description": "Convert to TXT",
+            "is_action": false
+          },
+          {
+            "name": "PPTX",
+            "label": "PPTX",
+            "description": "Convert to PPTX",
+            "is_action": false
+          },
+          {
+            "name": "XLSX",
+            "label": "XLSX",
+            "description": "Convert to XLSX",
+            "is_action": false
+          },
+          {
+            "name": "Compress",
+            "label": "Compress",
+            "description": "Downscale PDF images",
+            "is_action": true
+          }
+        ],
+        "back_slices": [
+          {
+            "name": "CROP",
+            "label": "Crop",
+            "description": "Interactive Crop Canvas",
+            "is_action": true
+          },
+          {
+            "name": "EXAM",
+            "label": "Exam",
+            "description": "Exam Conformer Preset Tuning",
+            "is_action": true
+          },
+          {
+            "name": "META",
+            "label": "Meta",
+            "description": "EXIF and Metadata Inspector",
+            "is_action": true
+          },
+          {
+            "name": "RENAME",
+            "label": "Rename",
+            "description": "Batch Sequence Renamer",
+            "is_action": true
+          },
+          {
+            "name": "AI OCR",
+            "label": "AI OCR",
+            "description": "DirectML Neural Scan & OCR",
+            "is_action": true
+          },
+          {
+            "name": "PDF",
+            "label": "PDF Pack",
+            "description": "Vector PDF Document Creator",
+            "is_action": true
+          },
+          {
+            "name": "ZIP",
+            "label": "Archive",
+            "description": "Ultra-Deflate ZIP Archive Pack",
+            "is_action": true
+          },
+          {
+            "name": "EXPLORE",
+            "label": "Explore",
+            "description": "Locate Sibling Directory in Explorer",
+            "is_action": true
+          }
+        ],
+        "max_front_slices": 7,
+        "max_back_slices": 8
+      },
+      {
+        "id": "documents",
+        "name": "Documents",
+        "is_mixed_selection": false,
+        "extensions": [
+          ".docx",
+          ".doc",
+          ".odt",
+          ".rtf",
+          ".wps",
+          ".wpd",
+          ".pages",
+          ".oxps",
+          ".xps"
+        ],
+        "front_slices": [
+          {
+            "name": "PDF",
+            "label": "PDF",
+            "description": "Convert to PDF",
+            "is_action": false
+          },
+          {
+            "name": "DOCX",
+            "label": "DOCX",
+            "description": "Convert to DOCX",
+            "is_action": false
+          },
+          {
+            "name": "ODT",
+            "label": "ODT",
+            "description": "Convert to ODT",
+            "is_action": false
+          },
+          {
+            "name": "TXT",
+            "label": "TXT",
+            "description": "Convert to TXT",
+            "is_action": false
+          },
+          {
+            "name": "HTML",
+            "label": "HTML",
+            "description": "Convert to HTML",
+            "is_action": false
+          },
+          {
+            "name": "MD",
+            "label": "MD",
+            "description": "Convert to MD",
+            "is_action": false
+          },
+          {
+            "name": "EPUB",
+            "label": "EPUB",
+            "description": "Convert to EPUB",
+            "is_action": false
+          }
+        ],
+        "back_slices": [
+          {
+            "name": "CROP",
+            "label": "Crop",
+            "description": "Interactive Crop Canvas",
+            "is_action": true
+          },
+          {
+            "name": "EXAM",
+            "label": "Exam",
+            "description": "Exam Conformer Preset Tuning",
+            "is_action": true
+          },
+          {
+            "name": "META",
+            "label": "Meta",
+            "description": "EXIF and Metadata Inspector",
+            "is_action": true
+          },
+          {
+            "name": "RENAME",
+            "label": "Rename",
+            "description": "Batch Sequence Renamer",
+            "is_action": true
+          },
+          {
+            "name": "AI OCR",
+            "label": "AI OCR",
+            "description": "DirectML Neural Scan & OCR",
+            "is_action": true
+          },
+          {
+            "name": "PDF",
+            "label": "PDF Pack",
+            "description": "Vector PDF Document Creator",
+            "is_action": true
+          },
+          {
+            "name": "ZIP",
+            "label": "Archive",
+            "description": "Ultra-Deflate ZIP Archive Pack",
+            "is_action": true
+          },
+          {
+            "name": "EXPLORE",
+            "label": "Explore",
+            "description": "Locate Sibling Directory in Explorer",
+            "is_action": true
+          }
+        ],
+        "max_front_slices": 7,
+        "max_back_slices": 8
+      },
+      {
+        "id": "spreadsheets",
+        "name": "Spreadsheets",
+        "is_mixed_selection": false,
+        "extensions": [
+          ".xlsx",
+          ".xls",
+          ".ods",
+          ".csv",
+          ".tsv",
+          ".numbers",
+          ".xlsm",
+          ".xlsb"
+        ],
+        "front_slices": [
+          {
+            "name": "CSV",
+            "label": "CSV",
+            "description": "Convert to CSV",
+            "is_action": false
+          },
+          {
+            "name": "XLSX",
+            "label": "XLSX",
+            "description": "Convert to XLSX",
+            "is_action": false
+          },
+          {
+            "name": "ODS",
+            "label": "ODS",
+            "description": "Convert to ODS",
+            "is_action": false
+          },
+          {
+            "name": "PDF",
+            "label": "PDF",
+            "description": "Convert to PDF",
+            "is_action": false
+          },
+          {
+            "name": "HTML",
+            "label": "HTML",
+            "description": "Convert to HTML",
+            "is_action": false
+          },
+          {
+            "name": "JSON",
+            "label": "JSON",
+            "description": "Convert to JSON",
+            "is_action": false
+          }
+        ],
+        "back_slices": [
+          {
+            "name": "CROP",
+            "label": "Crop",
+            "description": "Interactive Crop Canvas",
+            "is_action": true
+          },
+          {
+            "name": "EXAM",
+            "label": "Exam",
+            "description": "Exam Conformer Preset Tuning",
+            "is_action": true
+          },
+          {
+            "name": "META",
+            "label": "Meta",
+            "description": "EXIF and Metadata Inspector",
+            "is_action": true
+          },
+          {
+            "name": "RENAME",
+            "label": "Rename",
+            "description": "Batch Sequence Renamer",
+            "is_action": true
+          },
+          {
+            "name": "AI OCR",
+            "label": "AI OCR",
+            "description": "DirectML Neural Scan & OCR",
+            "is_action": true
+          },
+          {
+            "name": "PDF",
+            "label": "PDF Pack",
+            "description": "Vector PDF Document Creator",
+            "is_action": true
+          },
+          {
+            "name": "ZIP",
+            "label": "Archive",
+            "description": "Ultra-Deflate ZIP Archive Pack",
+            "is_action": true
+          },
+          {
+            "name": "EXPLORE",
+            "label": "Explore",
+            "description": "Locate Sibling Directory in Explorer",
+            "is_action": true
+          }
+        ],
+        "max_front_slices": 6,
+        "max_back_slices": 8
+      },
+      {
+        "id": "presentations",
+        "name": "Presentations",
+        "is_mixed_selection": false,
+        "extensions": [
+          ".pptx",
+          ".ppt",
+          ".odp",
+          ".key",
+          ".ppsx",
+          ".pps"
+        ],
+        "front_slices": [
+          {
+            "name": "PDF",
+            "label": "PDF",
+            "description": "Convert to PDF",
+            "is_action": false
+          },
+          {
+            "name": "PPTX",
+            "label": "PPTX",
+            "description": "Convert to PPTX",
+            "is_action": false
+          },
+          {
+            "name": "ODP",
+            "label": "ODP",
+            "description": "Convert to ODP",
+            "is_action": false
+          },
+          {
+            "name": "PNG",
+            "label": "PNG",
+            "description": "Convert to PNG",
+            "is_action": false
+          },
+          {
+            "name": "JPG",
+            "label": "JPG",
+            "description": "Convert to JPG",
+            "is_action": false
+          },
+          {
+            "name": "HTML",
+            "label": "HTML",
+            "description": "Convert to HTML",
+            "is_action": false
+          },
+          {
+            "name": "TXT",
+            "label": "TXT",
+            "description": "Convert to TXT",
+            "is_action": false
+          }
+        ],
+        "back_slices": [
+          {
+            "name": "CROP",
+            "label": "Crop",
+            "description": "Interactive Crop Canvas",
+            "is_action": true
+          },
+          {
+            "name": "EXAM",
+            "label": "Exam",
+            "description": "Exam Conformer Preset Tuning",
+            "is_action": true
+          },
+          {
+            "name": "META",
+            "label": "Meta",
+            "description": "EXIF and Metadata Inspector",
+            "is_action": true
+          },
+          {
+            "name": "RENAME",
+            "label": "Rename",
+            "description": "Batch Sequence Renamer",
+            "is_action": true
+          },
+          {
+            "name": "AI OCR",
+            "label": "AI OCR",
+            "description": "DirectML Neural Scan & OCR",
+            "is_action": true
+          },
+          {
+            "name": "PDF",
+            "label": "PDF Pack",
+            "description": "Vector PDF Document Creator",
+            "is_action": true
+          },
+          {
+            "name": "ZIP",
+            "label": "Archive",
+            "description": "Ultra-Deflate ZIP Archive Pack",
+            "is_action": true
+          },
+          {
+            "name": "EXPLORE",
+            "label": "Explore",
+            "description": "Locate Sibling Directory in Explorer",
+            "is_action": true
+          }
+        ],
+        "max_front_slices": 7,
+        "max_back_slices": 8
+      },
+      {
+        "id": "hwp",
+        "name": "HWP / HWPX",
+        "is_mixed_selection": false,
+        "extensions": [
+          ".hwp",
+          ".hwpx"
+        ],
+        "front_slices": [
+          {
+            "name": "HWPX",
+            "label": "HWPX",
+            "description": "Convert to HWPX",
+            "is_action": false
+          },
+          {
+            "name": "PDF",
+            "label": "PDF",
+            "description": "Convert to PDF",
+            "is_action": false
+          },
+          {
+            "name": "DOCX",
+            "label": "DOCX",
+            "description": "Convert to DOCX",
+            "is_action": false
+          },
+          {
+            "name": "MD",
+            "label": "MD",
+            "description": "Convert to MD",
+            "is_action": false
+          },
+          {
+            "name": "HTML",
+            "label": "HTML",
+            "description": "Convert to HTML",
+            "is_action": false
+          },
+          {
+            "name": "TXT",
+            "label": "TXT",
+            "description": "Convert to TXT",
+            "is_action": false
+          },
+          {
+            "name": "PNG",
+            "label": "PNG",
+            "description": "Convert to PNG",
+            "is_action": false
+          }
+        ],
+        "back_slices": [
+          {
+            "name": "CROP",
+            "label": "Crop",
+            "description": "Interactive Crop Canvas",
+            "is_action": true
+          },
+          {
+            "name": "EXAM",
+            "label": "Exam",
+            "description": "Exam Conformer Preset Tuning",
+            "is_action": true
+          },
+          {
+            "name": "META",
+            "label": "Meta",
+            "description": "EXIF and Metadata Inspector",
+            "is_action": true
+          },
+          {
+            "name": "RENAME",
+            "label": "Rename",
+            "description": "Batch Sequence Renamer",
+            "is_action": true
+          },
+          {
+            "name": "AI OCR",
+            "label": "AI OCR",
+            "description": "DirectML Neural Scan & OCR",
+            "is_action": true
+          },
+          {
+            "name": "PDF",
+            "label": "PDF Pack",
+            "description": "Vector PDF Document Creator",
+            "is_action": true
+          },
+          {
+            "name": "ZIP",
+            "label": "Archive",
+            "description": "Ultra-Deflate ZIP Archive Pack",
+            "is_action": true
+          },
+          {
+            "name": "EXPLORE",
+            "label": "Explore",
+            "description": "Locate Sibling Directory in Explorer",
+            "is_action": true
+          }
+        ],
+        "max_front_slices": 7,
+        "max_back_slices": 8
+      },
+      {
+        "id": "text",
+        "name": "Text & Markdown",
+        "is_mixed_selection": false,
+        "extensions": [
+          ".md",
+          ".txt",
+          ".rst",
+          ".adoc",
+          ".tex",
+          ".typ",
+          ".org",
+          ".wiki",
+          ".ipynb"
+        ],
+        "front_slices": [
+          {
+            "name": "HTML",
+            "label": "HTML",
+            "description": "Convert to HTML",
+            "is_action": false
+          },
+          {
+            "name": "PDF",
+            "label": "PDF",
+            "description": "Convert to PDF",
+            "is_action": false
+          },
+          {
+            "name": "DOCX",
+            "label": "DOCX",
+            "description": "Convert to DOCX",
+            "is_action": false
+          },
+          {
+            "name": "TXT",
+            "label": "TXT",
+            "description": "Convert to TXT",
+            "is_action": false
+          },
+          {
+            "name": "ODT",
+            "label": "ODT",
+            "description": "Convert to ODT",
+            "is_action": false
+          },
+          {
+            "name": "RTF",
+            "label": "RTF",
+            "description": "Convert to RTF",
+            "is_action": false
+          }
+        ],
+        "back_slices": [
+          {
+            "name": "CROP",
+            "label": "Crop",
+            "description": "Interactive Crop Canvas",
+            "is_action": true
+          },
+          {
+            "name": "EXAM",
+            "label": "Exam",
+            "description": "Exam Conformer Preset Tuning",
+            "is_action": true
+          },
+          {
+            "name": "META",
+            "label": "Meta",
+            "description": "EXIF and Metadata Inspector",
+            "is_action": true
+          },
+          {
+            "name": "RENAME",
+            "label": "Rename",
+            "description": "Batch Sequence Renamer",
+            "is_action": true
+          },
+          {
+            "name": "AI OCR",
+            "label": "AI OCR",
+            "description": "DirectML Neural Scan & OCR",
+            "is_action": true
+          },
+          {
+            "name": "PDF",
+            "label": "PDF Pack",
+            "description": "Vector PDF Document Creator",
+            "is_action": true
+          },
+          {
+            "name": "ZIP",
+            "label": "Archive",
+            "description": "Ultra-Deflate ZIP Archive Pack",
+            "is_action": true
+          },
+          {
+            "name": "EXPLORE",
+            "label": "Explore",
+            "description": "Locate Sibling Directory in Explorer",
+            "is_action": true
+          }
+        ],
+        "max_front_slices": 6,
+        "max_back_slices": 8
+      },
+      {
+        "id": "ebooks",
+        "name": "E-books",
+        "is_mixed_selection": false,
+        "extensions": [
+          ".epub",
+          ".mobi",
+          ".azw",
+          ".azw3",
+          ".fb2",
+          ".cbz",
+          ".cbr",
+          ".lit",
+          ".lrf"
+        ],
+        "front_slices": [
+          {
+            "name": "EPUB",
+            "label": "EPUB",
+            "description": "Convert to EPUB",
+            "is_action": false
+          },
+          {
+            "name": "PDF",
+            "label": "PDF",
+            "description": "Convert to PDF",
+            "is_action": false
+          },
+          {
+            "name": "DOCX",
+            "label": "DOCX",
+            "description": "Convert to DOCX",
+            "is_action": false
+          },
+          {
+            "name": "TXT",
+            "label": "TXT",
+            "description": "Convert to TXT",
+            "is_action": false
+          },
+          {
+            "name": "MOBI",
+            "label": "MOBI",
+            "description": "Convert to MOBI",
+            "is_action": false
+          },
+          {
+            "name": "AZW3",
+            "label": "AZW3",
+            "description": "Convert to AZW3",
+            "is_action": false
+          }
+        ],
+        "back_slices": [
+          {
+            "name": "CROP",
+            "label": "Crop",
+            "description": "Interactive Crop Canvas",
+            "is_action": true
+          },
+          {
+            "name": "EXAM",
+            "label": "Exam",
+            "description": "Exam Conformer Preset Tuning",
+            "is_action": true
+          },
+          {
+            "name": "META",
+            "label": "Meta",
+            "description": "EXIF and Metadata Inspector",
+            "is_action": true
+          },
+          {
+            "name": "RENAME",
+            "label": "Rename",
+            "description": "Batch Sequence Renamer",
+            "is_action": true
+          },
+          {
+            "name": "AI OCR",
+            "label": "AI OCR",
+            "description": "DirectML Neural Scan & OCR",
+            "is_action": true
+          },
+          {
+            "name": "PDF",
+            "label": "PDF Pack",
+            "description": "Vector PDF Document Creator",
+            "is_action": true
+          },
+          {
+            "name": "ZIP",
+            "label": "Archive",
+            "description": "Ultra-Deflate ZIP Archive Pack",
+            "is_action": true
+          },
+          {
+            "name": "EXPLORE",
+            "label": "Explore",
+            "description": "Locate Sibling Directory in Explorer",
+            "is_action": true
+          }
+        ],
+        "max_front_slices": 6,
+        "max_back_slices": 8
+      },
+      {
+        "id": "video",
+        "name": "Video",
+        "is_mixed_selection": false,
+        "extensions": [
+          ".mp4",
+          ".mov",
+          ".mkv",
+          ".webm",
+          ".avi",
+          ".wmv",
+          ".flv",
+          ".m4v",
+          ".ts",
+          ".mts",
+          ".m2ts",
+          ".vob",
+          ".ogv"
+        ],
+        "front_slices": [
+          {
+            "name": "MP4",
+            "label": "MP4",
+            "description": "Convert to MP4",
+            "is_action": false
+          },
+          {
+            "name": "WEBM",
+            "label": "WEBM",
+            "description": "Convert to WEBM",
+            "is_action": false
+          },
+          {
+            "name": "MKV",
+            "label": "MKV",
+            "description": "Convert to MKV",
+            "is_action": false
+          },
+          {
+            "name": "GIF",
+            "label": "GIF",
+            "description": "Convert to GIF",
+            "is_action": false
+          },
+          {
+            "name": "MP3",
+            "label": "MP3",
+            "description": "Convert to MP3",
+            "is_action": false
+          },
+          {
+            "name": "Extract Audio",
+            "label": "Audio",
+            "description": "Lossless audio stream extraction",
+            "is_action": true
+          }
+        ],
+        "back_slices": [
+          {
+            "name": "CROP",
+            "label": "Crop",
+            "description": "Interactive Crop Canvas",
+            "is_action": true
+          },
+          {
+            "name": "EXAM",
+            "label": "Exam",
+            "description": "Exam Conformer Preset Tuning",
+            "is_action": true
+          },
+          {
+            "name": "META",
+            "label": "Meta",
+            "description": "EXIF and Metadata Inspector",
+            "is_action": true
+          },
+          {
+            "name": "RENAME",
+            "label": "Rename",
+            "description": "Batch Sequence Renamer",
+            "is_action": true
+          },
+          {
+            "name": "AI OCR",
+            "label": "AI OCR",
+            "description": "DirectML Neural Scan & OCR",
+            "is_action": true
+          },
+          {
+            "name": "PDF",
+            "label": "PDF Pack",
+            "description": "Vector PDF Document Creator",
+            "is_action": true
+          },
+          {
+            "name": "ZIP",
+            "label": "Archive",
+            "description": "Ultra-Deflate ZIP Archive Pack",
+            "is_action": true
+          },
+          {
+            "name": "EXPLORE",
+            "label": "Explore",
+            "description": "Locate Sibling Directory in Explorer",
+            "is_action": true
+          }
+        ],
+        "max_front_slices": 6,
+        "max_back_slices": 8
+      },
+      {
+        "id": "audio",
+        "name": "Audio",
+        "is_mixed_selection": false,
+        "extensions": [
+          ".mp3",
+          ".flac",
+          ".wav",
+          ".m4a",
+          ".aac",
+          ".ogg",
+          ".opus",
+          ".wma",
+          ".aiff",
+          ".alac",
+          ".caf",
+          ".wv"
+        ],
+        "front_slices": [
+          {
+            "name": "MP3",
+            "label": "MP3",
+            "description": "Convert to MP3",
+            "is_action": false
+          },
+          {
+            "name": "FLAC",
+            "label": "FLAC",
+            "description": "Convert to FLAC",
+            "is_action": false
+          },
+          {
+            "name": "WAV",
+            "label": "WAV",
+            "description": "Convert to WAV",
+            "is_action": false
+          },
+          {
+            "name": "M4A",
+            "label": "M4A",
+            "description": "Convert to M4A",
+            "is_action": false
+          },
+          {
+            "name": "OGG",
+            "label": "OGG",
+            "description": "Convert to OGG",
+            "is_action": false
+          }
+        ],
+        "back_slices": [
+          {
+            "name": "CROP",
+            "label": "Crop",
+            "description": "Interactive Crop Canvas",
+            "is_action": true
+          },
+          {
+            "name": "EXAM",
+            "label": "Exam",
+            "description": "Exam Conformer Preset Tuning",
+            "is_action": true
+          },
+          {
+            "name": "META",
+            "label": "Meta",
+            "description": "EXIF and Metadata Inspector",
+            "is_action": true
+          },
+          {
+            "name": "RENAME",
+            "label": "Rename",
+            "description": "Batch Sequence Renamer",
+            "is_action": true
+          },
+          {
+            "name": "AI OCR",
+            "label": "AI OCR",
+            "description": "DirectML Neural Scan & OCR",
+            "is_action": true
+          },
+          {
+            "name": "PDF",
+            "label": "PDF Pack",
+            "description": "Vector PDF Document Creator",
+            "is_action": true
+          },
+          {
+            "name": "ZIP",
+            "label": "Archive",
+            "description": "Ultra-Deflate ZIP Archive Pack",
+            "is_action": true
+          },
+          {
+            "name": "EXPLORE",
+            "label": "Explore",
+            "description": "Locate Sibling Directory in Explorer",
+            "is_action": true
+          }
+        ],
+        "max_front_slices": 5,
+        "max_back_slices": 8
+      },
+      {
+        "id": "subtitles",
+        "name": "Subtitles",
+        "is_mixed_selection": false,
+        "extensions": [
+          ".srt",
+          ".vtt",
+          ".ass",
+          ".ssa",
+          ".smi",
+          ".lrc",
+          ".ttml",
+          ".sub"
+        ],
+        "front_slices": [
+          {
+            "name": "SRT",
+            "label": "SRT",
+            "description": "Convert to SRT",
+            "is_action": false
+          },
+          {
+            "name": "VTT",
+            "label": "VTT",
+            "description": "Convert to VTT",
+            "is_action": false
+          },
+          {
+            "name": "ASS",
+            "label": "ASS",
+            "description": "Convert to ASS",
+            "is_action": false
+          },
+          {
+            "name": "TXT",
+            "label": "TXT",
+            "description": "Convert to TXT",
+            "is_action": false
+          }
+        ],
+        "back_slices": [
+          {
+            "name": "CROP",
+            "label": "Crop",
+            "description": "Interactive Crop Canvas",
+            "is_action": true
+          },
+          {
+            "name": "EXAM",
+            "label": "Exam",
+            "description": "Exam Conformer Preset Tuning",
+            "is_action": true
+          },
+          {
+            "name": "META",
+            "label": "Meta",
+            "description": "EXIF and Metadata Inspector",
+            "is_action": true
+          },
+          {
+            "name": "RENAME",
+            "label": "Rename",
+            "description": "Batch Sequence Renamer",
+            "is_action": true
+          },
+          {
+            "name": "AI OCR",
+            "label": "AI OCR",
+            "description": "DirectML Neural Scan & OCR",
+            "is_action": true
+          },
+          {
+            "name": "PDF",
+            "label": "PDF Pack",
+            "description": "Vector PDF Document Creator",
+            "is_action": true
+          },
+          {
+            "name": "ZIP",
+            "label": "Archive",
+            "description": "Ultra-Deflate ZIP Archive Pack",
+            "is_action": true
+          },
+          {
+            "name": "EXPLORE",
+            "label": "Explore",
+            "description": "Locate Sibling Directory in Explorer",
+            "is_action": true
+          }
+        ],
+        "max_front_slices": 4,
+        "max_back_slices": 8
+      },
+      {
+        "id": "vector",
+        "name": "Vector graphics",
+        "is_mixed_selection": false,
+        "extensions": [
+          ".svg",
+          ".svgz",
+          ".eps",
+          ".ps"
+        ],
+        "front_slices": [
+          {
+            "name": "PDF",
+            "label": "PDF",
+            "description": "Convert to PDF",
+            "is_action": false
+          },
+          {
+            "name": "PNG",
+            "label": "PNG",
+            "description": "Convert to PNG",
+            "is_action": false
+          },
+          {
+            "name": "SVG",
+            "label": "SVG",
+            "description": "Convert to SVG",
+            "is_action": false
+          },
+          {
+            "name": "DXF",
+            "label": "DXF",
+            "description": "Convert to DXF",
+            "is_action": false
+          },
+          {
+            "name": "WEBP",
+            "label": "WEBP",
+            "description": "Convert to WEBP",
+            "is_action": false
+          }
+        ],
+        "back_slices": [
+          {
+            "name": "CROP",
+            "label": "Crop",
+            "description": "Interactive Crop Canvas",
+            "is_action": true
+          },
+          {
+            "name": "EXAM",
+            "label": "Exam",
+            "description": "Exam Conformer Preset Tuning",
+            "is_action": true
+          },
+          {
+            "name": "META",
+            "label": "Meta",
+            "description": "EXIF and Metadata Inspector",
+            "is_action": true
+          },
+          {
+            "name": "RENAME",
+            "label": "Rename",
+            "description": "Batch Sequence Renamer",
+            "is_action": true
+          },
+          {
+            "name": "AI OCR",
+            "label": "AI OCR",
+            "description": "DirectML Neural Scan & OCR",
+            "is_action": true
+          },
+          {
+            "name": "PDF",
+            "label": "PDF Pack",
+            "description": "Vector PDF Document Creator",
+            "is_action": true
+          },
+          {
+            "name": "ZIP",
+            "label": "Archive",
+            "description": "Ultra-Deflate ZIP Archive Pack",
+            "is_action": true
+          },
+          {
+            "name": "EXPLORE",
+            "label": "Explore",
+            "description": "Locate Sibling Directory in Explorer",
+            "is_action": true
+          }
+        ],
+        "max_front_slices": 5,
+        "max_back_slices": 8
+      },
+      {
+        "id": "archives",
+        "name": "Archives",
+        "is_mixed_selection": false,
+        "extensions": [
+          ".zip",
+          ".tar",
+          ".gz",
+          ".tgz",
+          ".zst",
+          ".7z",
+          ".rar",
+          ".bz2",
+          ".xz",
+          ".iso"
+        ],
+        "front_slices": [
+          {
+            "name": "Unpack",
+            "label": "Unpack",
+            "description": "Safe extraction preserving directory tree",
+            "is_action": true
+          },
+          {
+            "name": "ZIP",
+            "label": "ZIP",
+            "description": "Convert to ZIP",
+            "is_action": false
+          },
+          {
+            "name": "TAR.GZ",
+            "label": "TAR.GZ",
+            "description": "Convert to TAR.GZ",
+            "is_action": false
+          },
+          {
+            "name": "TAR.ZST",
+            "label": "TAR.ZST",
+            "description": "Convert to TAR.ZST",
+            "is_action": false
+          }
+        ],
+        "back_slices": [
+          {
+            "name": "CROP",
+            "label": "Crop",
+            "description": "Interactive Crop Canvas",
+            "is_action": true
+          },
+          {
+            "name": "EXAM",
+            "label": "Exam",
+            "description": "Exam Conformer Preset Tuning",
+            "is_action": true
+          },
+          {
+            "name": "META",
+            "label": "Meta",
+            "description": "EXIF and Metadata Inspector",
+            "is_action": true
+          },
+          {
+            "name": "RENAME",
+            "label": "Rename",
+            "description": "Batch Sequence Renamer",
+            "is_action": true
+          },
+          {
+            "name": "AI OCR",
+            "label": "AI OCR",
+            "description": "DirectML Neural Scan & OCR",
+            "is_action": true
+          },
+          {
+            "name": "PDF",
+            "label": "PDF Pack",
+            "description": "Vector PDF Document Creator",
+            "is_action": true
+          },
+          {
+            "name": "ZIP",
+            "label": "Archive",
+            "description": "Ultra-Deflate ZIP Archive Pack",
+            "is_action": true
+          },
+          {
+            "name": "EXPLORE",
+            "label": "Explore",
+            "description": "Locate Sibling Directory in Explorer",
+            "is_action": true
+          }
+        ],
+        "max_front_slices": 4,
+        "max_back_slices": 8
+      },
+      {
+        "id": "cad",
+        "name": "CAD drawings",
+        "is_mixed_selection": false,
+        "extensions": [
+          ".dwg",
+          ".dxf"
+        ],
+        "front_slices": [
+          {
+            "name": "DXF",
+            "label": "DXF",
+            "description": "Convert to DXF",
+            "is_action": false
+          },
+          {
+            "name": "PDF",
+            "label": "PDF",
+            "description": "Convert to PDF",
+            "is_action": false
+          },
+          {
+            "name": "SVG",
+            "label": "SVG",
+            "description": "Convert to SVG",
+            "is_action": false
+          },
+          {
+            "name": "PNG",
+            "label": "PNG",
+            "description": "Convert to PNG",
+            "is_action": false
+          },
+          {
+            "name": "DWG",
+            "label": "DWG",
+            "description": "Convert to DWG",
+            "is_action": false
+          }
+        ],
+        "back_slices": [
+          {
+            "name": "CROP",
+            "label": "Crop",
+            "description": "Interactive Crop Canvas",
+            "is_action": true
+          },
+          {
+            "name": "EXAM",
+            "label": "Exam",
+            "description": "Exam Conformer Preset Tuning",
+            "is_action": true
+          },
+          {
+            "name": "META",
+            "label": "Meta",
+            "description": "EXIF and Metadata Inspector",
+            "is_action": true
+          },
+          {
+            "name": "RENAME",
+            "label": "Rename",
+            "description": "Batch Sequence Renamer",
+            "is_action": true
+          },
+          {
+            "name": "AI OCR",
+            "label": "AI OCR",
+            "description": "DirectML Neural Scan & OCR",
+            "is_action": true
+          },
+          {
+            "name": "PDF",
+            "label": "PDF Pack",
+            "description": "Vector PDF Document Creator",
+            "is_action": true
+          },
+          {
+            "name": "ZIP",
+            "label": "Archive",
+            "description": "Ultra-Deflate ZIP Archive Pack",
+            "is_action": true
+          },
+          {
+            "name": "EXPLORE",
+            "label": "Explore",
+            "description": "Locate Sibling Directory in Explorer",
+            "is_action": true
+          }
+        ],
+        "max_front_slices": 5,
+        "max_back_slices": 8
+      },
+      {
+        "id": "fonts",
+        "name": "Fonts",
+        "is_mixed_selection": false,
+        "extensions": [
+          ".ttf",
+          ".otf",
+          ".woff",
+          ".woff2",
+          ".eot",
+          ".fon"
+        ],
+        "front_slices": [
+          {
+            "name": "TTF",
+            "label": "TTF",
+            "description": "Convert to TTF",
+            "is_action": false
+          },
+          {
+            "name": "OTF",
+            "label": "OTF",
+            "description": "Convert to OTF",
+            "is_action": false
+          },
+          {
+            "name": "WOFF",
+            "label": "WOFF",
+            "description": "Convert to WOFF",
+            "is_action": false
+          },
+          {
+            "name": "WOFF2",
+            "label": "WOFF2",
+            "description": "Convert to WOFF2",
+            "is_action": false
+          }
+        ],
+        "back_slices": [
+          {
+            "name": "CROP",
+            "label": "Crop",
+            "description": "Interactive Crop Canvas",
+            "is_action": true
+          },
+          {
+            "name": "EXAM",
+            "label": "Exam",
+            "description": "Exam Conformer Preset Tuning",
+            "is_action": true
+          },
+          {
+            "name": "META",
+            "label": "Meta",
+            "description": "EXIF and Metadata Inspector",
+            "is_action": true
+          },
+          {
+            "name": "RENAME",
+            "label": "Rename",
+            "description": "Batch Sequence Renamer",
+            "is_action": true
+          },
+          {
+            "name": "AI OCR",
+            "label": "AI OCR",
+            "description": "DirectML Neural Scan & OCR",
+            "is_action": true
+          },
+          {
+            "name": "PDF",
+            "label": "PDF Pack",
+            "description": "Vector PDF Document Creator",
+            "is_action": true
+          },
+          {
+            "name": "ZIP",
+            "label": "Archive",
+            "description": "Ultra-Deflate ZIP Archive Pack",
+            "is_action": true
+          },
+          {
+            "name": "EXPLORE",
+            "label": "Explore",
+            "description": "Locate Sibling Directory in Explorer",
+            "is_action": true
+          }
+        ],
+        "max_front_slices": 4,
+        "max_back_slices": 8
+      },
+      {
+        "id": "data",
+        "name": "Data",
+        "is_mixed_selection": false,
+        "extensions": [
+          ".json",
+          ".jsonl",
+          ".yaml",
+          ".yml",
+          ".toml",
+          ".xml",
+          ".vcf",
+          ".ics"
+        ],
+        "front_slices": [
+          {
+            "name": "JSON",
+            "label": "JSON",
+            "description": "Convert to JSON",
+            "is_action": false
+          },
+          {
+            "name": "YAML",
+            "label": "YAML",
+            "description": "Convert to YAML",
+            "is_action": false
+          },
+          {
+            "name": "TOML",
+            "label": "TOML",
+            "description": "Convert to TOML",
+            "is_action": false
+          },
+          {
+            "name": "XML",
+            "label": "XML",
+            "description": "Convert to XML",
+            "is_action": false
+          },
+          {
+            "name": "CSV",
+            "label": "CSV",
+            "description": "Convert to CSV",
+            "is_action": false
+          }
+        ],
+        "back_slices": [
+          {
+            "name": "CROP",
+            "label": "Crop",
+            "description": "Interactive Crop Canvas",
+            "is_action": true
+          },
+          {
+            "name": "EXAM",
+            "label": "Exam",
+            "description": "Exam Conformer Preset Tuning",
+            "is_action": true
+          },
+          {
+            "name": "META",
+            "label": "Meta",
+            "description": "EXIF and Metadata Inspector",
+            "is_action": true
+          },
+          {
+            "name": "RENAME",
+            "label": "Rename",
+            "description": "Batch Sequence Renamer",
+            "is_action": true
+          },
+          {
+            "name": "AI OCR",
+            "label": "AI OCR",
+            "description": "DirectML Neural Scan & OCR",
+            "is_action": true
+          },
+          {
+            "name": "PDF",
+            "label": "PDF Pack",
+            "description": "Vector PDF Document Creator",
+            "is_action": true
+          },
+          {
+            "name": "ZIP",
+            "label": "Archive",
+            "description": "Ultra-Deflate ZIP Archive Pack",
+            "is_action": true
+          },
+          {
+            "name": "EXPLORE",
+            "label": "Explore",
+            "description": "Locate Sibling Directory in Explorer",
+            "is_action": true
+          }
+        ],
+        "max_front_slices": 5,
+        "max_back_slices": 8
+      },
+      {
+        "id": "models3d",
+        "name": "3D models",
+        "is_mixed_selection": false,
+        "extensions": [
+          ".glb",
+          ".gltf",
+          ".stl",
+          ".obj",
+          ".3mf",
+          ".ply",
+          ".fbx"
+        ],
+        "front_slices": [
+          {
+            "name": "GLB",
+            "label": "GLB",
+            "description": "Convert to GLB",
+            "is_action": false
+          },
+          {
+            "name": "STL",
+            "label": "STL",
+            "description": "Convert to STL",
+            "is_action": false
+          },
+          {
+            "name": "OBJ",
+            "label": "OBJ",
+            "description": "Convert to OBJ",
+            "is_action": false
+          },
+          {
+            "name": "3MF",
+            "label": "3MF",
+            "description": "Convert to 3MF",
+            "is_action": false
+          },
+          {
+            "name": "PNG",
+            "label": "PNG",
+            "description": "Convert to PNG",
+            "is_action": false
+          }
+        ],
+        "back_slices": [
+          {
+            "name": "CROP",
+            "label": "Crop",
+            "description": "Interactive Crop Canvas",
+            "is_action": true
+          },
+          {
+            "name": "EXAM",
+            "label": "Exam",
+            "description": "Exam Conformer Preset Tuning",
+            "is_action": true
+          },
+          {
+            "name": "META",
+            "label": "Meta",
+            "description": "EXIF and Metadata Inspector",
+            "is_action": true
+          },
+          {
+            "name": "RENAME",
+            "label": "Rename",
+            "description": "Batch Sequence Renamer",
+            "is_action": true
+          },
+          {
+            "name": "AI OCR",
+            "label": "AI OCR",
+            "description": "DirectML Neural Scan & OCR",
+            "is_action": true
+          },
+          {
+            "name": "PDF",
+            "label": "PDF Pack",
+            "description": "Vector PDF Document Creator",
+            "is_action": true
+          },
+          {
+            "name": "ZIP",
+            "label": "Archive",
+            "description": "Ultra-Deflate ZIP Archive Pack",
+            "is_action": true
+          },
+          {
+            "name": "EXPLORE",
+            "label": "Explore",
+            "description": "Locate Sibling Directory in Explorer",
+            "is_action": true
+          }
+        ],
+        "max_front_slices": 5,
+        "max_back_slices": 8
+      },
+      {
+        "id": "geospatial",
+        "name": "Geospatial",
+        "is_mixed_selection": false,
+        "extensions": [
+          ".geojson",
+          ".kml",
+          ".kmz",
+          ".gpx",
+          ".shp"
+        ],
+        "front_slices": [
+          {
+            "name": "GeoJSON",
+            "label": "GeoJSON",
+            "description": "Convert to GeoJSON",
+            "is_action": false
+          },
+          {
+            "name": "KML",
+            "label": "KML",
+            "description": "Convert to KML",
+            "is_action": false
+          },
+          {
+            "name": "KMZ",
+            "label": "KMZ",
+            "description": "Convert to KMZ",
+            "is_action": false
+          },
+          {
+            "name": "GPX",
+            "label": "GPX",
+            "description": "Convert to GPX",
+            "is_action": false
+          },
+          {
+            "name": "CSV",
+            "label": "CSV",
+            "description": "Convert to CSV",
+            "is_action": false
+          }
+        ],
+        "back_slices": [
+          {
+            "name": "CROP",
+            "label": "Crop",
+            "description": "Interactive Crop Canvas",
+            "is_action": true
+          },
+          {
+            "name": "EXAM",
+            "label": "Exam",
+            "description": "Exam Conformer Preset Tuning",
+            "is_action": true
+          },
+          {
+            "name": "META",
+            "label": "Meta",
+            "description": "EXIF and Metadata Inspector",
+            "is_action": true
+          },
+          {
+            "name": "RENAME",
+            "label": "Rename",
+            "description": "Batch Sequence Renamer",
+            "is_action": true
+          },
+          {
+            "name": "AI OCR",
+            "label": "AI OCR",
+            "description": "DirectML Neural Scan & OCR",
+            "is_action": true
+          },
+          {
+            "name": "PDF",
+            "label": "PDF Pack",
+            "description": "Vector PDF Document Creator",
+            "is_action": true
+          },
+          {
+            "name": "ZIP",
+            "label": "Archive",
+            "description": "Ultra-Deflate ZIP Archive Pack",
+            "is_action": true
+          },
+          {
+            "name": "EXPLORE",
+            "label": "Explore",
+            "description": "Locate Sibling Directory in Explorer",
+            "is_action": true
+          }
+        ],
+        "max_front_slices": 5,
+        "max_back_slices": 8
+      },
+      {
+        "id": "mixed",
+        "name": "Mixed files",
+        "is_mixed_selection": true,
+        "extensions": [],
+        "front_slices": [
+          {
+            "name": "Compress ZIP",
+            "label": "ZIP",
+            "description": "Bundle all files into one ZIP",
+            "is_action": true
+          },
+          {
+            "name": "PDF Portfolio",
+            "label": "PDF",
+            "description": "Combine into unified PDF document",
+            "is_action": true
+          },
+          {
+            "name": "Batch Transcode",
+            "label": "Batch",
+            "description": "Transcode each to default format",
+            "is_action": true
+          },
+          {
+            "name": "Batch Rename",
+            "label": "Rename",
+            "description": "Batch rename with numeric sequences",
+            "is_action": true
+          },
+          {
+            "name": "Sibling Copy",
+            "label": "Copy",
+            "description": "Duplicate with non-destructive suffix",
+            "is_action": true
+          }
+        ],
+        "back_slices": [
+          {
+            "name": "CROP",
+            "label": "Crop",
+            "description": "Interactive Crop Canvas",
+            "is_action": true
+          },
+          {
+            "name": "EXAM",
+            "label": "Exam",
+            "description": "Exam Conformer Preset Tuning",
+            "is_action": true
+          },
+          {
+            "name": "META",
+            "label": "Meta",
+            "description": "EXIF and Metadata Inspector",
+            "is_action": true
+          },
+          {
+            "name": "RENAME",
+            "label": "Rename",
+            "description": "Batch Sequence Renamer",
+            "is_action": true
+          },
+          {
+            "name": "AI OCR",
+            "label": "AI OCR",
+            "description": "DirectML Neural Scan & OCR",
+            "is_action": true
+          },
+          {
+            "name": "PDF",
+            "label": "PDF Pack",
+            "description": "Vector PDF Document Creator",
+            "is_action": true
+          },
+          {
+            "name": "ZIP",
+            "label": "Archive",
+            "description": "Ultra-Deflate ZIP Archive Pack",
+            "is_action": true
+          },
+          {
+            "name": "EXPLORE",
+            "label": "Explore",
+            "description": "Locate Sibling Directory in Explorer",
+            "is_action": true
+          }
+        ],
+        "max_front_slices": 5,
+        "max_back_slices": 8
+      }
+    ],
+    "selected_profile_index": 0,
+    "appearance": {
+      "size": 345.0,
+      "hole": 52.0,
+      "opacity": 0.54
+    }
+  },
+  "fields": {
+    "cad": true,
+    "fonts": true,
+    "models_3d": true,
+    "maps": true,
+    "games": true,
+    "design_print": true,
+    "science_medical": true,
+    "developer": true,
+    "technical_writing": true,
+    "video_broadcast": true,
+    "pro_audio": true,
+    "old_formats": true
+  },
+  "keep_original_file_dates": false,
+  "save_geospatial_as_zip": false,
+  "browser_staging_dir": null,
+  "browser_save_converted_only": true,
+  "disable_conversion_history": false,
+  "notifications_enabled": true,
+  "default_file_manager": false,
+  "dialog_companion": true,
+  "conversion_history_limit": 500,
+  "watch_folders": [],
+  "network_proxy": "",
+  "allow_local_network_downloads": false,
+  "collect_dropped_files_in_list": false,
+  "close_window_action": "ask",
+  "excluded_apps": [],
+  "custom_engine_paths": {}
+}

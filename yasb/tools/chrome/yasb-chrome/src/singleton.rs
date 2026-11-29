@@ -102,7 +102,17 @@ fn find_topmost_of_class_inner(class: &str, msg: u32, action: Action) -> Action 
     let mut needle = class.to_string();
 
     unsafe extern "system" fn cb(hwnd: HWND, lp: LPARAM) -> BOOL {
-        let needle = unsafe { &*(lp.0 as *const String) };
+        // `lp` is ours, but EnumWindows is a public callback: a null pointer
+        // must not be dereferenced (CWE-476). Fall back to an empty needle,
+        // which matches no class and simply continues the enumeration.
+        let p = lp.0 as *const String;
+        let fallback;
+        let needle: &String = if p.is_null() {
+            fallback = String::new();
+            &fallback
+        } else {
+            unsafe { &*p }
+        };
         let mut buf = [0u16; 128];
         let n = unsafe { GetClassNameW(hwnd, &mut buf) };
         if n > 0 {

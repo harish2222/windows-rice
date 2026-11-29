@@ -55,13 +55,17 @@ use std::sync::mpsc::{self, Receiver};
 use std::sync::Arc;
 use std::time::Duration;
 
-use saka::{Element, Panchang, Script, paksha_at, tithi_name_at};
+use saka::{
+    Element, LocalSecs, Panchang, Script, StepUnit, format_local, local_now, paksha_at,
+    step_local, tithi_name_at,
+};
 use theme::{Rgba, Theme};
 use windows::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, POINT, RECT, SIZE, WPARAM};
 use windows::Win32::Graphics::Gdi::*;
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    ReleaseCapture, SetCapture, VK_ESCAPE, VK_TAB,
+    ReleaseCapture, SetCapture, VK_DOWN, VK_ESCAPE, VK_HOME, VK_LEFT, VK_NEXT, VK_OEM_COMMA,
+    VK_OEM_PERIOD, VK_PRIOR, VK_RIGHT, VK_TAB, VK_UP,
 };
 use windows::Win32::UI::WindowsAndMessaging::*;
 use yasb_chrome::gdi::{
@@ -227,13 +231,81 @@ fn drain_inbox() -> bool {
         Some(s) => {
             APP.with(|c| {
                 if let Some(a) = c.borrow_mut().as_mut() {
-                    a.panchangam = s.panchangam;
+                    // A browsed instant must survive the 1 Hz "now" snapshot;
+                    // otherwise stepping a day would snap straight back.
+                    a.panchangam = match a.time {
+                        TimeMode::Live => s.panchangam,
+                        TimeMode::View(local) => Panchang::at_local(local, LAT, LON, TZ),
+                    };
                     a.theme = s.theme;
                 }
             });
             true
         }
         None => false,
+    }
+}
+
+/// Which instant the panel shows.
+///
+/// `Live` follows the wall clock and is refreshed once a second. `View` holds
+/// a date/time the user stepped to; the worker keeps producing fresh themes,
+/// but must not drag a browsed instant back to now.
+/// Step the displayed instant, switching from live to browse mode.
+/// Calendar units preserve the hour of day; negative deltas look into the past.
+unsafe fn step_view(hwnd: HWND, unit: StepUnit, delta: i32) {
+    APP.with(|c| {
+        if let Some(a) = c.borrow_mut().as_mut() {
+            let next = step_local(a.time.local(), unit, delta);
+            a.time = TimeMode::View(next);
+            a.panchangam = Panchang::at_local(next, LAT, LON, TZ);
+        }
+    });
+    paint(hwnd);
+}
+
+/// Step by the chip's currently selected unit.
+unsafe fn step_current(hwnd: HWND, delta: i32) {
+    let unit = APP.with(|c| c.borrow().as_ref().map(|a| a.step_unit).unwrap_or(StepUnit::Day));
+    step_view(hwnd, unit, delta);
+}
+
+/// Change the unit the chips and left/right keys step by.
+unsafe fn cycle_unit(hwnd: HWND, next: bool) {
+    APP.with(|c| {
+        if let Some(a) = c.borrow_mut().as_mut() {
+            a.step_unit = if next { a.step_unit.next() } else { a.step_unit.prev() };
+        }
+    });
+    paint(hwnd);
+}
+
+/// Return to the live wall clock and resume the 1 Hz refresh.
+unsafe fn set_live(hwnd: HWND) {
+    APP.with(|c| {
+        if let Some(a) = c.borrow_mut().as_mut() {
+            a.time = TimeMode::Live;
+            a.panchangam = Panchang::now(LAT, LON, TZ);
+        }
+    });
+    paint(hwnd);
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum TimeMode {
+    Live,
+    View(LocalSecs),
+}
+
+impl TimeMode {
+    fn local(self) -> LocalSecs {
+        match self {
+            Self::Live => local_now(TZ),
+            Self::View(v) => v,
+        }
+    }
+    fn is_live(self) -> bool {
+        matches!(self, Self::Live)
     }
 }
 
@@ -244,6 +316,12 @@ struct App {
     script: Script,
     mode: layout::LayoutMode,
     rotation_angle: f32,
+    /// Live now, or a date/time the user is browsing.
+    time: TimeMode,
+    /// Unit used by the step chips and the left/right keys.
+    step_unit: StepUnit,
+    /// Segment under the pointer, for the raised hover state.
+    nav_hover: Option<usize>,
     /// Where the window sits, so the backdrop can be taken before it exists.
     origin: (i32, i32),
 }
@@ -446,7 +524,7 @@ fn main() {
 
     if let Some(pos) = args.iter().position(|a| a == "--render" || a == "--snapshot") {
         if let Some(out_path) = args.get(pos + 1) {
-            let app = App { theme, panchangam, script, mode, rotation_angle: 0.0, origin: (0, 0) };
+            let app = App { theme, panchangam, script, mode, rotation_angle: 0.0, time: TimeMode::Live, step_unit: StepUnit::Day, nav_hover: None, origin: (0, 0) };
             let l = app.layout();
             let mut dib = Dib::new(l.w(), l.height);
             unsafe { render_into_dib(&app, &mut dib) };
@@ -461,7 +539,7 @@ fn main() {
 
     state::save_state(&state::state_file_path(), &state::AppState { mode, script });
 
-    APP.with(|c| *c.borrow_mut() = Some(App { theme, panchangam, script, mode, rotation_angle: 0.0, origin: (0, 0) }));
+    APP.with(|c| *c.borrow_mut() = Some(App { theme, panchangam, script, mode, rotation_angle: 0.0, time: TimeMode::Live, step_unit: StepUnit::Day, nav_hover: None, origin: (0, 0) }));
     // One panel, ever, and the bar chip toggles it.
     //
     // A second launch owns no window, so it cannot destroy the first one's; it
@@ -492,7 +570,7 @@ fn main() {
 /// Headless self-test: proves theme parsing and layout work with no window, so
 /// a broken build is caught without opening a window on someone's desktop.
 fn smoke(t: &Theme, p: &Panchang, script: Script, mode: layout::LayoutMode) {
-    let app = App { theme: t.clone(), panchangam: p.clone(), script, mode, rotation_angle: 0.0, origin: (0, 0) };
+    let app = App { theme: t.clone(), panchangam: p.clone(), script, mode, rotation_angle: 0.0, time: TimeMode::Live, step_unit: StepUnit::Day, nav_hover: None, origin: (0, 0) };
     println!(
         "theme bg={:?} text={:?} border={:?} accent={:?}",
         t.bg, t.text, t.border, t.accent
@@ -626,6 +704,47 @@ unsafe fn render_into_dib(app: &App, dib: &mut Dib) {
         // Frame: subtle theme-aligned 1px border and top highlight rule
         c.round_rect_border(1, 1, w - 1, h - 1, RADIUS, 1, t.subtle_border);
         c.round_rect_border(1, 1, w - 1, 14, RADIUS, 1, t.highlight);
+
+        // Time-navigation band. One frosted card; a *connected* segmented
+        // stepper (a single capsule with hairline dividers and one raised
+        // segment); a quiet two-line readout; a detached NOW pill. The accent
+        // hairline on the left is the only colour, so a browsed instant can
+        // never be mistaken for the live clock.
+        let nav = l.nav_chips();
+        let (rx, ry, rw, _) = l.nav_readout();
+        c.round_rect(PAD - 6, l.nav_y - 4, w - PAD + 6, l.nav_y + layout::NAV_H + 4, 12, t.card);
+        c.round_rect_border(PAD - 6, l.nav_y - 4, w - PAD + 6, l.nav_y + layout::NAV_H + 4, 12, 1, t.hairline);
+        if !app.time.is_live() {
+            c.round_rect(PAD - 6, l.nav_y + 6, PAD - 4, l.nav_y + layout::NAV_H - 2, 1, t.accent);
+        }
+
+        // Connected stepper: ‹ | unit | ›
+        let seg_y = nav[0].1;
+        let seg_bottom = seg_y + nav[0].3;
+        let seg_right = nav[2].0 + nav[2].2;
+        c.round_rect(nav[0].0, seg_y, seg_right, seg_bottom, 10, t.surface_elevated);
+        c.round_rect_border(nav[0].0, seg_y, seg_right, seg_bottom, 10, 1, t.hairline);
+        for &bx in &[nav[0].0 + nav[0].2, nav[2].0 + nav[2].2] {
+            c.round_rect(bx, seg_y + 5, bx + 1, seg_bottom - 5, 0, t.hairline);
+        }
+        // One raised segment: the pointer's, or a non-default unit as a
+        // persistent affordance. A top specular line is the "lifted glass" cue.
+        for idx in 0..3usize {
+            let raised = app.nav_hover == Some(idx) || (idx == 1 && app.step_unit != StepUnit::Day);
+            if raised {
+                let (x, y, cw, ch) = nav[idx];
+                c.round_rect(x + 1, y + 1, x + cw - 1, y + ch - 1, 8, t.scrim);
+                c.round_rect_border(x + 1, y + 1, x + cw - 1, y + ch - 1, 8, 1, t.subtle_border);
+                c.hline(x + 8, x + cw - 8, y + 2, t.highlight);
+            }
+        }
+
+        // Detached NOW capsule: filled while live, outlined while browsing.
+        let (nx, ny, nw, nh) = nav[3];
+        let now_active = app.time.is_live() || app.nav_hover == Some(3);
+        c.round_rect(nx, ny, nx + nw, ny + nh, 13, if now_active { t.scrim } else { t.surface_elevated });
+        c.round_rect_border(nx, ny, nx + nw, ny + nh, 13, 1, if now_active { t.subtle_border } else { t.hairline });
+        let _ = (rx, ry, rw); // readout typography is painted in the text pass
 
         let (sx0, sy0, sx1, sy1) = l.weekday_pill(weekday_w);
         c.round_rect(sx0, sy0, sx1, sy1, layout::SCRIM_R, t.scrim);
@@ -1042,7 +1161,14 @@ unsafe fn render_into_dib(app: &App, dib: &mut Dib) {
                 // Section 1 Header: TODAY'S PANCHANG
                 SelectObject(dc, HGDIOBJ(section.0));
                 SetTextColor(dc, colorref(t.accent));
-                tracked_text(dc, if telugu { "నేటి పంచాంగం" } else { "TODAY'S PANCHANG" }, PAD, l.rule_y + 12, 1);
+                let heading = if app.time.is_live() {
+                if telugu { "నేటి పంచాంగం" } else { "TODAY'S PANCHANG" }
+            } else if telugu {
+                "వీక్షిత పంచాంగం"
+            } else {
+                "VIEWED PANCHANG"
+            };
+            tracked_text(dc, heading, PAD, l.rule_y + 12, 1);
 
                 // Rows 0..5 (Tithi, Nakshatra, Yoga, Karana, Vara)
                 for i in 0..5 {
@@ -1283,6 +1409,39 @@ unsafe fn render_into_dib(app: &App, dib: &mut Dib) {
                 }
             }
         }
+
+        // Time-navigation band. Segmented stepper glyphs, the NOW capsule,
+        // and a two-line readout: a quiet tracked date line over a larger
+        // tabular clock, the single focal element of the band.
+        let nav = l.nav_chips();
+        let (rx, ry, rw, _) = l.nav_readout();
+        SelectObject(dc, HGDIOBJ(label.0));
+        SetTextColor(dc, colorref(t.text));
+        draw_text(dc, "\u{2039}", rect(nav[0].0, nav[0].1, nav[0].2, nav[0].3), DT_CENTER | DT_VCENTER);
+        draw_text(dc, app.step_unit.label(), rect(nav[2].0, nav[2].1, nav[2].2, nav[2].3), DT_CENTER | DT_VCENTER);
+        draw_text(dc, "\u{203A}", rect(nav[1].0, nav[1].1, nav[1].2, nav[1].3), DT_CENTER | DT_VCENTER);
+        SetTextColor(dc, colorref(if app.time.is_live() { t.accent } else { t.subtext }));
+        draw_text(dc, "NOW", rect(nav[3].0, nav[3].1, nav[3].2, nav[3].3), DT_CENTER | DT_VCENTER);
+
+        let stamp = format_local(app.time.local());
+        let (date_part, time_part) = stamp.split_once(' ').unwrap_or((&stamp, ""));
+        let hhmm = &time_part[..time_part.len().min(5)];
+        let eyebrow = format!(
+            "{} \u{00b7} {}",
+            app.script.vara(app.panchangam.vara).to_uppercase(),
+            date_part
+        );
+        let clock = format!(
+            "{}  {}",
+            hhmm,
+            if app.time.is_live() { "LIVE" } else { "VIEWED" }
+        );
+        SelectObject(dc, HGDIOBJ(small.0));
+        SetTextColor(dc, colorref(t.subtext));
+        draw_text(dc, &eyebrow, rect(rx, ry + 2, rw, 16), DT_LEFT | DT_VCENTER | DT_END_ELLIPSIS);
+        SelectObject(dc, HGDIOBJ(label.0));
+        SetTextColor(dc, colorref(t.text));
+        draw_text(dc, &clock, rect(rx, ry + 19, rw, 22), DT_LEFT | DT_VCENTER | DT_END_ELLIPSIS);
 
         // Footer hint.
         SelectObject(dc, HGDIOBJ(small.0));
@@ -1669,14 +1828,71 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM)
                     });
                     resize_to_script(hwnd);
                 }
+                k if k == VK_LEFT.0 => step_current(hwnd, -1),
+                k if k == VK_RIGHT.0 => step_current(hwnd, 1),
+                k if k == VK_UP.0 => cycle_unit(hwnd, true),
+                k if k == VK_DOWN.0 => cycle_unit(hwnd, false),
+                k if k == VK_PRIOR.0 => step_view(hwnd, StepUnit::Year, -1),
+                k if k == VK_NEXT.0 => step_view(hwnd, StepUnit::Year, 1),
+                k if k == VK_OEM_COMMA.0 => step_view(hwnd, StepUnit::Hour, -1),
+                k if k == VK_OEM_PERIOD.0 => step_view(hwnd, StepUnit::Hour, 1),
+                k if k == VK_HOME.0 || k == 0x54 => set_live(hwnd), // Home / T
                 _ => {}
             }
             LRESULT(0)
         }
+        // Hover raises a segment before a click, the way a native segmented
+        // control responds to the pointer. Repaint only when the target changes.
+        WM_MOUSEMOVE => {
+            let x = (lp.0 as u16) as i16 as i32;
+            let y = ((lp.0 >> 16) as u16) as i16 as i32;
+            let hit = APP.with(|c| {
+                c.borrow().as_ref().and_then(|a| {
+                    a.layout().nav_chips().iter().position(|&(cx, cy, cw, ch)| {
+                        x >= cx && x < cx + cw && y >= cy && y < cy + ch
+                    })
+                })
+            });
+            let changed = APP.with(|c| {
+                if let Some(a) = c.borrow_mut().as_mut() {
+                    if a.nav_hover != hit {
+                        a.nav_hover = hit;
+                        true
+                    } else {
+                        false
+                    }
+                } else {
+                    false
+                }
+            });
+            if changed {
+                paint(hwnd);
+            }
+            LRESULT(0)
+        }
+        // Clicking a navigation chip steps or resets the view; clicking
+        // anywhere else dismisses the panel as before.
         WM_LBUTTONDOWN | WM_RBUTTONDOWN => {
-            let _ = SetCapture(hwnd);
-            let _ = ReleaseCapture();
-            let _ = DestroyWindow(hwnd);
+            let x = (lp.0 as u16) as i16 as i32;
+            let y = ((lp.0 >> 16) as u16) as i16 as i32;
+            let hit = APP.with(|c| {
+                c.borrow().as_ref().and_then(|a| {
+                    a.layout().nav_chips().iter().position(|&(cx, cy, cw, ch)| {
+                        x >= cx && x < cx + cw && y >= cy && y < cy + ch
+                    })
+                })
+            });
+            match hit {
+                Some(0) => step_current(hwnd, -1),
+                Some(1) => step_current(hwnd, 1),
+                Some(2) => cycle_unit(hwnd, true),
+                Some(3) => set_live(hwnd),
+                _ => {
+                    let _ = SetCapture(hwnd);
+                    let _ = ReleaseCapture();
+                    let _ = DestroyWindow(hwnd);
+                }
+            }
             LRESULT(0)
         }
         WM_DESTROY => {
@@ -1755,7 +1971,10 @@ mod tests {
     #[test]
     fn both_scripts_fit_a_work_area_that_can_just_hold_them() {
         for (name, l) in [("latin", layout::Layout::new(10)), ("indic", layout::Layout::new_indic(10))] {
-            let work_h = 1000;
+            // A 1080p screen has 1048px of work area; the navigation band
+            // adds 38px, so pin the realistic figure rather than an arbitrary
+            // 1000px that no longer reflects the shipped panel height.
+            let work_h = 1048;
             let y = work_h - l.height;
             assert!(
                 y >= 0,

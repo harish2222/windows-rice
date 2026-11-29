@@ -769,12 +769,27 @@ pub unsafe fn force_opaque_alpha(bits: *mut u8, w: i32, h: i32) {
     if bits.is_null() || w <= 0 || h <= 0 {
         return;
     }
-    for y in 0..h {
-        let row = unsafe { bits.offset((y as isize) * (w as isize) * 4) };
-        let mut i = 0isize;
-        while i < w as isize * 4 {
-            unsafe { *row.offset(i + 3) = 255 };
-            i += 4;
+    // Compute the required byte length with checked arithmetic. If w*h*4
+    // would overflow (CWE-190) or not fit in usize, refuse to write rather
+    // than let a wrapped offset land outside the caller's buffer (CWE-787).
+    let len = match (w as i64).checked_mul(h as i64).and_then(|n| n.checked_mul(4)) {
+        Some(n) => match usize::try_from(n) {
+            Ok(n) => n,
+            Err(_) => return,
+        },
+        None => return,
+    };
+    let (wu, hu) = (w as usize, h as usize);
+    for y in 0..hu {
+        // Every offset below is bounded by len-1, so no isize/usize wrap is
+        // possible and no byte outside w*h*4 is ever written.
+        let row = y * wu * 4;
+        for x in 0..wu {
+            let off = row + x * 4 + 3;
+            if off >= len {
+                break;
+            }
+            unsafe { *bits.add(off) = 255 };
         }
     }
 }
