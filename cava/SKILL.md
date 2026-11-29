@@ -3,6 +3,7 @@ name: cava
 description: How to read, edit and verify the Cava audio visualizer config; trigger when an agent touches its files.
 license: MIT
 ---
+<!-- Author -: HKDEVS / Project -: Window-Rice / Title -: Agent Guidance Skill -->
 # Cava Audio Spectrum Visualizer
 ## Purpose
 WASAPI-loopback spectrum visualizer with monstercat waves, a bottom-to-top 8-stop gradient rewritten by `yasb-theme`, and `live-config = 1` auto-reload.

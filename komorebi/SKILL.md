@@ -3,6 +3,7 @@ name: komorebi
 description: How to read, edit and verify the Komorebi tiling WM config; trigger when an agent touches its files.
 license: MIT
 ---
+<!-- Author -: HKDEVS / Project -: Window-Rice / Title -: Agent Guidance Skill -->
 # Komorebi Tiling Window Manager
 ## Purpose
 Owns all tiling, layouts, workspaces, borders and per-app window rules. GlazeWM is only a hotkey layer over it; YASB renders the bar. Never give GlazeWM tiling duties.

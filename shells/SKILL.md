@@ -3,6 +3,7 @@ name: shells
 description: How to read, edit and verify the cross-shell configuration tree; trigger when an agent touches its files.
 license: MIT
 ---
+<!-- Author -: HKDEVS / Project -: Window-Rice / Title -: Agent Guidance Skill -->
 # Cross-Shell Configuration Tree
 ## Purpose
 Collects per-shell config families (nushell, powershell, xonsh). Nushell carries the richest setup: carapace, omp, completer, plugin manager and history.

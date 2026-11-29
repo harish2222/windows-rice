@@ -3,6 +3,7 @@ name: carapace
 description: How to read, edit and verify multi-shell completion config; trigger when an agent touches its files.
 license: MIT
 ---
+<!-- Author -: HKDEVS / Project -: Window-Rice / Title -: Agent Guidance Skill -->
 # Carapace Completion Configuration
 ## Purpose
 Provides shell-agnostic argument completion via the `fish`-style bracketed listing with descriptions, wired into pwsh, nushell, xonsh and bash bridges.

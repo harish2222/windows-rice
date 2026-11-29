@@ -3,6 +3,7 @@ name: yasb
 description: How to read, edit and verify the YASB status bar config; trigger when an agent touches its files.
 license: MIT
 ---
+<!-- Author -: HKDEVS / Project -: Window-Rice / Title -: Agent Guidance Skill -->
 # YASB Status Bar Configuration
 ## Purpose
 Top status bar with adaptive layout, 32px height, native komorebi widgets, clock/media/cava center cluster and right-side system grouper. Live reload is enabled for config and stylesheet.

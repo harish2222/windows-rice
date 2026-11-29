@@ -3,6 +3,7 @@ name: otty
 description: How to read, edit and verify the Otty terminal config; trigger when an agent touches its files.
 license: MIT
 ---
+<!-- Author -: HKDEVS / Project -: Window-Rice / Title -: Agent Guidance Skill -->
 # Otty Terminal Configuration
 ## Purpose
 Otty 1.6.x terminal on Windows 11 using the flat "clear" theme (neutral black chrome, 0.5 opacity, no acrylic tint), Agave Nerd Font Mono 15 and a large profile set.

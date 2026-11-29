@@ -3,6 +3,7 @@ name: fastfetch
 description: How to read, edit and verify the Fastfetch system-info config; trigger when an agent touches its files.
 license: MIT
 ---
+<!-- Author -: HKDEVS / Project -: Window-Rice / Title -: Agent Guidance Skill -->
 # Fastfetch System Information
 ## Purpose
 JSONC config that renders a Sharingan ASCII logo in red/black, cyan keys, ` → ` separators and a fixed module list (title, OS, host, uptime, packages, shell, terminal, CPU, GPU, RAM, battery, colors).

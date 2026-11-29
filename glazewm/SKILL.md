@@ -3,6 +3,7 @@ name: glazewm
 description: How to read, edit and verify the GlazeWM hotkey-layer config; trigger when an agent touches its files.
 license: MIT
 ---
+<!-- Author -: HKDEVS / Project -: Window-Rice / Title -: Agent Guidance Skill -->
 # GlazeWM Hotkey Layer
 ## Purpose
 GlazeWM 3.10.1 owns ONLY global hotkeys and komorebi lifecycle; a catch-all ignore rule keeps it from tiling. All bindings shell out to `komorebic` via `silent-run`.

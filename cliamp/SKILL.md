@@ -3,6 +3,7 @@ name: cliamp
 description: How to read, edit and verify the CLIamp music player config; trigger when an agent touches its files.
 license: MIT
 ---
+<!-- Author -: HKDEVS / Project -: Window-Rice / Title -: Agent Guidance Skill -->
 # CLIamp Music Player
 ## Purpose
 Terminal music player using the shared look-and-feel system: catppuccin theme, 2x1 frame padding, 16-row bars visualizer and a visible help bar. Playback/provider settings stay at defaults.

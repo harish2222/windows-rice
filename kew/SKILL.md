@@ -3,6 +3,7 @@ name: kew
 description: How to read, edit and verify the Kew music player config; trigger when an agent touches its files.
 license: MIT
 ---
+<!-- Author -: HKDEVS / Project -: Window-Rice / Title -: Agent Guidance Skill -->
 # Kew Music Player
 ## Purpose
 Terminal music player ("God Mode" binding set) with Catppuccin Mocha theme, frameless/focused layout, Sixel cover art, braille visualizer, crossfade, Discord RPC and chroma device support.
