@@ -45,6 +45,7 @@
 
 mod layout;
 mod moon;
+mod picker;
 mod state;
 mod theme;
 
@@ -56,9 +57,10 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use saka::{
-    Element, LocalSecs, Panchang, Script, StepUnit, format_local, local_now, paksha_at,
-    step_local, tithi_name_at,
+    Element, LocalSecs, Panchang, Script, StepUnit, days_in_month, format_local, local_from_parts,
+    local_now, local_parts, paksha_at, step_local, tithi_name_at,
 };
+use picker::{CalendarAction, ClockAction, ClockPhase, Picker};
 use theme::{Rgba, Theme};
 use windows::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, POINT, RECT, SIZE, WPARAM};
 use windows::Win32::Graphics::Gdi::*;
@@ -96,6 +98,25 @@ pub fn resolve_saka_family() -> (&'static str, &'static str) {
 const LAT: f64 = 17.3850;
 const LON: f64 = 78.4867;
 const TZ: f64 = 5.5;
+
+/// Gregorian month names for the calendar modal's title.
+const MONTH_NAMES: [&str; 12] = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+];
+
+/// A resolved pointer hit inside a picker modal.
+#[derive(Clone, Copy)]
+enum PickerClick {
+    Prev,
+    Next,
+    Day(u32),
+    Hour,
+    Minute,
+    Value(u32),
+    Cancel,
+    Ok,
+}
 
 const RADIUS: i32 = layout::RADIUS;
 const PAD: i32 = layout::PAD;
@@ -291,6 +312,183 @@ unsafe fn set_live(hwnd: HWND) {
     paint(hwnd);
 }
 
+/// Open the Material-style calendar on the currently viewed date.
+unsafe fn open_calendar(hwnd: HWND) {
+    APP.with(|c| {
+        if let Some(a) = c.borrow_mut().as_mut() {
+            let (y, m, d, _, _, _) = local_parts(a.time.local());
+            a.picker = Picker::Calendar { year: y, month: m, selected: d };
+        }
+    });
+    paint(hwnd);
+}
+
+/// Open the Material-style clock on the currently viewed time.
+unsafe fn open_clock(hwnd: HWND) {
+    APP.with(|c| {
+        if let Some(a) = c.borrow_mut().as_mut() {
+            let (_, _, _, h, mi, _) = local_parts(a.time.local());
+            a.picker = Picker::Clock { hour: h, minute: mi, phase: ClockPhase::Hour };
+        }
+    });
+    paint(hwnd);
+}
+
+unsafe fn close_picker(hwnd: HWND) {
+    APP.with(|c| {
+        if let Some(a) = c.borrow_mut().as_mut() {
+            a.picker = Picker::Closed;
+        }
+    });
+    paint(hwnd);
+}
+
+/// Change the calendar's month, or the clock's active value, by `delta`.
+unsafe fn picker_step(hwnd: HWND, delta: i32) {
+    APP.with(|c| {
+        if let Some(a) = c.borrow_mut().as_mut() {
+            a.picker = match a.picker {
+                Picker::Calendar { year, month, selected } => {
+                    let (ny, nm) = picker::shift_month(year, month, delta);
+                    let day = selected.min(days_in_month(ny, nm));
+                    Picker::Calendar { year: ny, month: nm, selected: day }
+                }
+                Picker::Clock { hour, minute, phase } => match phase {
+                    ClockPhase::Hour => Picker::Clock {
+                        hour: ((hour as i32 + delta).rem_euclid(24)) as u32, minute, phase,
+                    },
+                    ClockPhase::Minute => Picker::Clock {
+                        hour, minute: ((minute as i32 + delta).rem_euclid(60)) as u32, phase,
+                    },
+                },
+                Picker::Closed => Picker::Closed,
+            };
+        }
+    });
+    paint(hwnd);
+}
+
+/// Select a day in the open calendar (commit happens on OK).
+unsafe fn picker_select_day(hwnd: HWND, day: u32) {
+    APP.with(|c| {
+        if let Some(a) = c.borrow_mut().as_mut() {
+            if let Picker::Calendar { year, month, .. } = a.picker {
+                a.picker = Picker::Calendar { year, month, selected: day };
+            }
+        }
+    });
+    paint(hwnd);
+}
+
+/// Set the active ring value on the clock dial.
+unsafe fn picker_set_value(hwnd: HWND, value: u32) {
+    APP.with(|c| {
+        if let Some(a) = c.borrow_mut().as_mut() {
+            if let Picker::Clock { hour, minute, phase } = a.picker {
+                a.picker = match phase {
+                    ClockPhase::Hour => Picker::Clock { hour: value % 24, minute, phase },
+                    ClockPhase::Minute => Picker::Clock { hour, minute: value % 60, phase },
+                };
+            }
+        }
+    });
+    paint(hwnd);
+}
+
+/// Toggle the clock between its hour and minute rings.
+unsafe fn picker_toggle_phase(hwnd: HWND) {
+    APP.with(|c| {
+        if let Some(a) = c.borrow_mut().as_mut() {
+            if let Picker::Clock { hour, minute, phase } = a.picker {
+                a.picker = Picker::Clock {
+                    hour, minute,
+                    phase: if phase == ClockPhase::Hour { ClockPhase::Minute } else { ClockPhase::Hour },
+                };
+            }
+        }
+    });
+    paint(hwnd);
+}
+
+/// Handle a click inside the open picker. Returns true when consumed.
+unsafe fn picker_click(hwnd: HWND, x: i32, y: i32) -> bool {
+    let (act, picker) = APP.with(|c| {
+        c.borrow().as_ref().map(|a| {
+            let l = a.layout();
+            let card = picker::card_rect(l.w(), l.height);
+            match a.picker {
+                Picker::Calendar { year, month, .. } => (
+                    picker::calendar_hit(card, year, month, x, y).map(|hit| match hit {
+                        CalendarAction::Prev => PickerClick::Prev,
+                        CalendarAction::Next => PickerClick::Next,
+                        CalendarAction::Day(d) => PickerClick::Day(d),
+                        CalendarAction::Cancel => PickerClick::Cancel,
+                        CalendarAction::Ok => PickerClick::Ok,
+                    }),
+                    a.picker,
+                ),
+                Picker::Clock { phase, .. } => (
+                    picker::clock_hit(card, phase, x, y).map(|hit| match hit {
+                        ClockAction::HourField => PickerClick::Hour,
+                        ClockAction::MinuteField => PickerClick::Minute,
+                        ClockAction::Dial(v) => PickerClick::Value(v),
+                        ClockAction::Cancel => PickerClick::Cancel,
+                        ClockAction::Ok => PickerClick::Ok,
+                    }),
+                    a.picker,
+                ),
+                Picker::Closed => (None, a.picker),
+            }
+        }).unwrap_or((None, Picker::Closed))
+    });
+    if !picker.is_open() {
+        return false;
+    }
+    // A click outside the card dismisses the modal without changing time.
+    let Some(click) = act else {
+        close_picker(hwnd);
+        return true;
+    };
+    match click {
+        PickerClick::Prev => picker_step(hwnd, -1),
+        PickerClick::Next => picker_step(hwnd, 1),
+        PickerClick::Day(d) => picker_select_day(hwnd, d),
+        PickerClick::Hour | PickerClick::Minute => picker_toggle_phase(hwnd),
+        PickerClick::Value(v) => {
+            picker_set_value(hwnd, v);
+            // Android advances from the hour ring to the minute ring after a tap.
+            if let Picker::Clock { phase: ClockPhase::Hour, .. } = picker {
+                picker_toggle_phase(hwnd);
+            }
+        }
+        PickerClick::Cancel => close_picker(hwnd),
+        PickerClick::Ok => apply_picker(hwnd),
+    }
+    true
+}
+
+/// Apply the picker's selection as the viewed instant.
+unsafe fn apply_picker(hwnd: HWND) {
+    APP.with(|c| {
+        if let Some(a) = c.borrow_mut().as_mut() {
+            let (y, m, d, h, mi, s) = local_parts(a.time.local());
+            let next = match a.picker {
+                Picker::Calendar { year, month, selected } => {
+                    local_from_parts(year, month, selected, h, mi, s)
+                }
+                Picker::Clock { hour, minute, .. } => {
+                    local_from_parts(y, m, d, hour, minute, s)
+                }
+                Picker::Closed => return,
+            };
+            a.time = TimeMode::View(next);
+            a.panchangam = Panchang::at_local(next, LAT, LON, TZ);
+            a.picker = Picker::Closed;
+        }
+    });
+    paint(hwnd);
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum TimeMode {
     Live,
@@ -322,6 +520,8 @@ struct App {
     step_unit: StepUnit,
     /// Segment under the pointer, for the raised hover state.
     nav_hover: Option<usize>,
+    /// Modal Android-style calendar / clock picker, when open.
+    picker: Picker,
     /// Where the window sits, so the backdrop can be taken before it exists.
     origin: (i32, i32),
 }
@@ -524,7 +724,15 @@ fn main() {
 
     if let Some(pos) = args.iter().position(|a| a == "--render" || a == "--snapshot") {
         if let Some(out_path) = args.get(pos + 1) {
-            let app = App { theme, panchangam, script, mode, rotation_angle: 0.0, time: TimeMode::Live, step_unit: StepUnit::Day, nav_hover: None, origin: (0, 0) };
+            let mut app = App { theme, panchangam, script, mode, rotation_angle: 0.0, time: TimeMode::Live, step_unit: StepUnit::Day, nav_hover: None, picker: Picker::Closed, origin: (0, 0) };
+            // Headless preview of the two modals, for visual verification.
+            if args.iter().any(|a| a == "--calendar") {
+                let (y, m, d, _, _, _) = local_parts(app.time.local());
+                app.picker = Picker::Calendar { year: y, month: m, selected: d };
+            } else if args.iter().any(|a| a == "--clock") {
+                let (_, _, _, h, mi, _) = local_parts(app.time.local());
+                app.picker = Picker::Clock { hour: h, minute: mi, phase: ClockPhase::Hour };
+            }
             let l = app.layout();
             let mut dib = Dib::new(l.w(), l.height);
             unsafe { render_into_dib(&app, &mut dib) };
@@ -539,7 +747,7 @@ fn main() {
 
     state::save_state(&state::state_file_path(), &state::AppState { mode, script });
 
-    APP.with(|c| *c.borrow_mut() = Some(App { theme, panchangam, script, mode, rotation_angle: 0.0, time: TimeMode::Live, step_unit: StepUnit::Day, nav_hover: None, origin: (0, 0) }));
+    APP.with(|c| *c.borrow_mut() = Some(App { theme, panchangam, script, mode, rotation_angle: 0.0, time: TimeMode::Live, step_unit: StepUnit::Day, nav_hover: None, picker: Picker::Closed, origin: (0, 0) }));
     // One panel, ever, and the bar chip toggles it.
     //
     // A second launch owns no window, so it cannot destroy the first one's; it
@@ -570,7 +778,7 @@ fn main() {
 /// Headless self-test: proves theme parsing and layout work with no window, so
 /// a broken build is caught without opening a window on someone's desktop.
 fn smoke(t: &Theme, p: &Panchang, script: Script, mode: layout::LayoutMode) {
-    let app = App { theme: t.clone(), panchangam: p.clone(), script, mode, rotation_angle: 0.0, time: TimeMode::Live, step_unit: StepUnit::Day, nav_hover: None, origin: (0, 0) };
+    let app = App { theme: t.clone(), panchangam: p.clone(), script, mode, rotation_angle: 0.0, time: TimeMode::Live, step_unit: StepUnit::Day, nav_hover: None, picker: Picker::Closed, origin: (0, 0) };
     println!(
         "theme bg={:?} text={:?} border={:?} accent={:?}",
         t.bg, t.text, t.border, t.accent
@@ -1007,6 +1215,81 @@ unsafe fn render_into_dib(app: &App, dib: &mut Dib) {
         }
     }
 
+    // ---- modal picker (shapes) -------------------------------------------
+    // Painted after the panel so the scrim dims everything beneath it.
+    if app.picker.is_open() {
+        let mut c = dib.canvas();
+        let card = picker::card_rect(w, h);
+        c.fill_rect(0, 0, w, h, Rgba { r: 4, g: 5, b: 8, a: 210 });
+        c.round_rect(card.0 - 3, card.1 - 3, card.2 + 3, card.3 + 3, 22, t.surface_elevated);
+        // Opaque backing: a modal must not let the panchang underneath bleed
+        // through its type. The frosted material stays in the surrounding rim.
+        c.round_rect(card.0, card.1, card.2, card.3, 18, t.bg);
+        c.round_rect_border(card.0, card.1, card.2, card.3, 18, 1, t.hairline);
+        c.hline(card.0 + 20, card.2 - 20, card.1 + 2, t.highlight);
+        c.hline(card.0 + 16, card.2 - 16, card.1 + 64, t.hairline);
+
+        let acts = picker::actions(card);
+        for (i, &(x, y, cw, ch)) in acts.iter().enumerate() {
+            // The primary action carries the one accent; Cancel stays quiet.
+            c.round_rect(x, y, x + cw, y + ch, 10, if i == 1 { t.accent } else { t.surface_elevated });
+            c.round_rect_border(x, y, x + cw, y + ch, 10, 1, if i == 1 { t.accent } else { t.hairline });
+        }
+
+        match app.picker {
+            Picker::Calendar { year, month, selected } => {
+                let hdr = picker::calendar_header(card);
+                for idx in [0usize, 2] {
+                    let (x, y, cw, ch) = hdr[idx];
+                    c.round_rect(x, y, x + cw, y + ch, 9, t.surface_elevated);
+                    c.round_rect_border(x, y, x + cw, y + ch, 9, 1, t.hairline);
+                }
+                for &(day, dx, dy, dw, dh) in &picker::calendar_cells(card, year, month) {
+                    if day == 0 { continue; }
+                    if day == selected {
+                        c.round_rect(dx + 4, dy + 3, dx + dw - 4, dy + dh - 3, 11, t.accent);
+                    } else {
+                        c.round_rect(dx + 4, dy + 3, dx + dw - 4, dy + dh - 3, 11, t.surface_elevated);
+                        c.round_rect_border(dx + 4, dy + 3, dx + dw - 4, dy + dh - 3, 11, 1, t.hairline);
+                    }
+                }
+            }
+            Picker::Clock { hour, minute, phase } => {
+                let fields = picker::digital_fields(card);
+                for (i, &(x, y, cw, ch)) in fields.iter().enumerate() {
+                    let active = (i == 0 && phase == ClockPhase::Hour) || (i == 1 && phase == ClockPhase::Minute);
+                    c.round_rect(x, y, x + cw, y + ch, 10, if active { t.scrim } else { t.surface_elevated });
+                    c.round_rect_border(x, y, x + cw, y + ch, 10, 1, if active { t.subtle_border } else { t.hairline });
+                }
+                let (cx, cy, r) = picker::dial(card);
+                let (dx, dy) = ((cx - r) as i32, (cy - r) as i32);
+                let (ex, ey) = ((cx + r) as i32, (cy + r) as i32);
+                c.round_rect(dx, dy, ex, ey, r as i32, t.surface_elevated);
+                c.round_rect_border(dx, dy, ex, ey, r as i32, 1, t.hairline);
+                let value = match phase { ClockPhase::Hour => hour % 12, ClockPhase::Minute => minute / 5 };
+                let ang = (value as f32) * std::f32::consts::PI / 6.0 - std::f32::consts::PI / 2.0;
+                // A thin hand, sampled as a chain of soft dots along the radius.
+                // A bounding-box rectangle reads as a slab at every angle but 0.
+                for k in 0..=12 {
+                    let f = k as f32 / 12.0 * 0.62;
+                    let px = cx + ang.cos() * r * f;
+                    let py = cy + ang.sin() * r * f;
+                    c.round_rect(px as i32 - 2, py as i32 - 2, px as i32 + 2, py as i32 + 2, 2, t.accent);
+                }
+                c.round_rect(cx as i32 - 5, cy as i32 - 5, cx as i32 + 5, cy as i32 + 5, 5, t.accent);
+                for (nx, ny, v) in picker::dial_numbers(card, phase) {
+                    let active = match phase {
+                        ClockPhase::Hour => v % 12 == hour % 12,
+                        ClockPhase::Minute => v == minute,
+                    };
+                    c.round_rect(nx as i32 - 14, ny as i32 - 14, nx as i32 + 14, ny as i32 + 14, 12, if active { t.accent } else { t.surface_elevated });
+                    c.round_rect_border(nx as i32 - 14, ny as i32 - 14, nx as i32 + 14, ny as i32 + 14, 12, 1, t.hairline);
+                }
+            }
+            Picker::Closed => {}
+        }
+    }
+
     // ---- text pass -------------------------------------------------------
     {
         let dc = dib.dc();
@@ -1024,6 +1307,10 @@ unsafe fn render_into_dib(app: &App, dib: &mut Dib) {
         let section = font(Type::Meta.gdi(), 700, text_family);
         SetBkMode(dc, TRANSPARENT);
 
+        // Panel text is suppressed behind a modal. Shapes are painted in an
+        // earlier pass, but text is painted onto the DC afterwards — without
+        // this guard the panchang rows show through the opaque picker card.
+        if !app.picker.is_open() {
         // Weekday, small, tracked, in the accent
         SelectObject(dc, HGDIOBJ(label.0));
         SetTextColor(dc, colorref(t.accent));
@@ -1443,6 +1730,63 @@ unsafe fn render_into_dib(app: &App, dib: &mut Dib) {
         SetTextColor(dc, colorref(t.text));
         draw_text(dc, &clock, rect(rx, ry + 19, rw, 22), DT_LEFT | DT_VCENTER | DT_END_ELLIPSIS);
 
+        } // end of panel text (suppressed while a modal is open)
+
+        // Modal picker text, painted above the dimmed panel.
+        if app.picker.is_open() {
+            let card = picker::card_rect(w, h);
+            match app.picker {
+                Picker::Calendar { year, month, selected } => {
+                    let hdr = picker::calendar_header(card);
+                    SelectObject(dc, HGDIOBJ(section.0));
+                    SetTextColor(dc, colorref(t.text));
+                    draw_text(
+                        dc,
+                        &format!("{} {}", MONTH_NAMES[(month - 1) as usize], year),
+                        rect(hdr[1].0, hdr[1].1, hdr[1].2, hdr[1].3),
+                        DT_CENTER | DT_VCENTER,
+                    );
+                    SelectObject(dc, HGDIOBJ(label.0));
+                    draw_text(dc, "\u{2039}", rect(hdr[0].0, hdr[0].1, hdr[0].2, hdr[0].3), DT_CENTER | DT_VCENTER);
+                    draw_text(dc, "\u{203A}", rect(hdr[2].0, hdr[2].1, hdr[2].2, hdr[2].3), DT_CENTER | DT_VCENTER);
+                    let names = ["S", "M", "T", "W", "T", "F", "S"];
+                    let cw7 = (card.2 - card.0 - 48) / 7;
+                    SelectObject(dc, HGDIOBJ(small.0));
+                    SetTextColor(dc, colorref(t.faint));
+                    for (i, n) in names.iter().enumerate() {
+                        draw_text(dc, n, rect(card.0 + 24 + i as i32 * cw7, picker::weekday_y(card.1), cw7, 20), DT_CENTER | DT_VCENTER);
+                    }
+                    SelectObject(dc, HGDIOBJ(body.0));
+                    for &(day, dx, dy, dw, dh) in &picker::calendar_cells(card, year, month) {
+                        if day == 0 { continue; }
+                        SetTextColor(dc, colorref(if day == selected { t.bg } else { t.text }));
+                        draw_text(dc, &day.to_string(), rect(dx + 4, dy + 3, dw - 8, dh - 6), DT_CENTER | DT_VCENTER);
+                    }
+                }
+                Picker::Clock { hour, minute, phase } => {
+                    let fields = picker::digital_fields(card);
+                    SelectObject(dc, HGDIOBJ(display.0));
+                    for (i, &(x, y, cw, ch)) in fields.iter().enumerate() {
+                        let active = (i == 0 && phase == ClockPhase::Hour) || (i == 1 && phase == ClockPhase::Minute);
+                        SetTextColor(dc, colorref(if active { t.accent } else { t.subtext }));
+                        let value = if i == 0 { format!("{:02}", hour) } else { format!("{:02}", minute) };
+                        draw_text(dc, &value, rect(x, y, cw, ch), DT_CENTER | DT_VCENTER);
+                    }
+                    SelectObject(dc, HGDIOBJ(label.0));
+                    for (nx, ny, v) in picker::dial_numbers(card, phase) {
+                        SetTextColor(dc, colorref(t.text));
+                        draw_text(dc, &v.to_string(), rect(nx as i32 - 14, ny as i32 - 14, 28, 28), DT_CENTER | DT_VCENTER);
+                    }
+                }
+                Picker::Closed => {}
+            }
+            let acts = picker::actions(card);
+            SelectObject(dc, HGDIOBJ(label.0));
+            SetTextColor(dc, colorref(t.text));
+            draw_text(dc, "Cancel", rect(acts[0].0, acts[0].1, acts[0].2, acts[0].3), DT_CENTER | DT_VCENTER);
+            draw_text(dc, "Set", rect(acts[1].0, acts[1].1, acts[1].2, acts[1].3), DT_CENTER | DT_VCENTER);
+        }
+
         // Footer hint.
         SelectObject(dc, HGDIOBJ(small.0));
         SetTextColor(dc, colorref(t.faint));
@@ -1793,6 +2137,21 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM)
             LRESULT(0)
         }
         WM_KEYDOWN => {
+            // A modal picker owns all keys until it is committed or cancelled.
+            let picker_open = APP.with(|c| c.borrow().as_ref().map(|a| a.picker.is_open()).unwrap_or(false));
+            if picker_open {
+                match wp.0 as u16 {
+                    k if k == VK_ESCAPE.0 => close_picker(hwnd),
+                    0x0D => apply_picker(hwnd), // Enter commits, as in Material dialogs
+                    k if k == VK_LEFT.0 => picker_step(hwnd, -1),
+                    k if k == VK_RIGHT.0 => picker_step(hwnd, 1),
+                    k if k == VK_UP.0 || k == VK_DOWN.0 => picker_toggle_phase(hwnd),
+                    0x43 => open_calendar(hwnd), // C
+                    0x4B => open_clock(hwnd),    // K
+                    _ => {}
+                }
+                return LRESULT(0);
+            }
             match wp.0 as u16 {
                 k if k == VK_ESCAPE.0 => {
                     let _ = DestroyWindow(hwnd);
@@ -1875,6 +2234,25 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM)
         WM_LBUTTONDOWN | WM_RBUTTONDOWN => {
             let x = (lp.0 as u16) as i16 as i32;
             let y = ((lp.0 >> 16) as u16) as i16 as i32;
+            // An open modal owns the click.
+            if picker_click(hwnd, x, y) {
+                return LRESULT(0);
+            }
+            // The two readout lines are the affordance for the pickers:
+            // date opens the calendar, clock opens the time dial.
+            let readout = APP.with(|c| {
+                c.borrow().as_ref().map(|a| a.layout().nav_readout()).unwrap_or((0, 0, 0, 0))
+            });
+            let inside_readout = x >= readout.0 && x < readout.0 + readout.2
+                && y >= readout.1 && y < readout.1 + readout.3;
+            if inside_readout {
+                if y < readout.1 + readout.3 / 2 {
+                    open_calendar(hwnd);
+                } else {
+                    open_clock(hwnd);
+                }
+                return LRESULT(0);
+            }
             let hit = APP.with(|c| {
                 c.borrow().as_ref().and_then(|a| {
                     a.layout().nav_chips().iter().position(|&(cx, cy, cw, ch)| {
